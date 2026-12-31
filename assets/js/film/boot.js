@@ -103,7 +103,7 @@ function openHome(canvas, builder, home) {
   // Scroll position to playhead: three quarters of a shot while its text stands
   // still, the last quarter while the next text comes up.
   const read = () => {
-    const y = scrollY, tall = innerHeight;
+    const y = scrollY + 1, tall = innerHeight; // browsers round the position
     let i = places.findIndex(p => y < p.top + p.height);
     if (i < 0) i = places.length - 1;
     const at = y - places[i].top, hold = Math.max(1, places[i].height - tall);
@@ -117,17 +117,22 @@ function openHome(canvas, builder, home) {
   const pick = (name, value) => { const input = home.querySelector(`input[name="${name}"][value="${value}"]`); if (input) input.checked = true; };
   film.onverdict = verdict => { if (choice.restore === undefined) pick('restore', VERDICTS.indexOf(verdict)); };
   film.onstrict = strict => { if (choice.release === undefined) pick('release', strict ? 1 : 0); };
-  home.addEventListener('change', ({ target: { name, value } }) => {
-    if (name === 'restore') choice.restore = Number(value);
-    if (name === 'release') choice.release = value === '1';
+  // A click on the option already shown holds it, too, though nothing changes.
+  const choose = ({ target: { name, value } }) => {
+    if (name !== 'restore' && name !== 'release') return;
+    const wanted = name === 'restore' ? Number(value) : value === '1';
+    if (choice[name] === wanted) return;
+    choice[name] = wanted;
     if (film.reduced) film.print();
-  });
+  };
+  home.addEventListener('change', choose);
+  home.addEventListener('click', choose);
 
   const marks = [...home.querySelectorAll('[data-mark]')], readout = home.querySelector('[data-readout]');
   let told = 0;
   function frame() {
     film.calm = Boolean(document.querySelector('dialog[open]'));
-    const { hold, hand } = film, now = film.shots[film.index].layout;
+    const { hold, hand } = film, now = film.shots[film.index + (hand > .5 ? 1 : 0)].layout;
     if (now !== 'restore') choice.restore = undefined;
     if (now !== 'release') choice.release = undefined;
     const labelled = now === 'refraction' && hold > .02 && hand < .3;

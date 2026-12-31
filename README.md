@@ -11,7 +11,7 @@
 
 두 실험 모두 정상 사본을 먼저 검사합니다. 테스트에서 선택한 네 조건만 비교했으며, 실제 서비스의 복구 시간이나 전체 오류 탐지율은 측정하지 않았습니다. [개인 프로젝트의 작업 범위](https://helloalcedo.github.io/homelab-notes/about/)에서 도구와 작성 방식을 확인할 수 있습니다.
 
-[![검은 수면 위의 입자 물총새와 Alcedo 포트폴리오 첫 화면](static/alcedo-preview.png)](https://helloalcedo.github.io/homelab-notes/)
+[![밤의 수면 위에 깃털로 쓴 Alcedo와 그 앞에서 정지 비행하는 물총새](static/alcedo-preview.png)](https://helloalcedo.github.io/homelab-notes/)
 
 ## 실험 재현
 
@@ -38,20 +38,25 @@ python3 scripts/restore_check.py site.bundle site.zip --commit "$EXPECTED_COMMIT
 
 ## 화면에서 확인할 수 있는 동작
 
-- [첫 화면](https://helloalcedo.github.io/homelab-notes/)의 물총새와 글자는 마우스를 따라 흩어졌다가 돌아오는 흰 입자입니다. [픽셀 밀도 실험](https://helloalcedo.github.io/homelab-notes/notes/mobile-particles/#study)에서 같은 물총새의 눈과 깃털을 확대해 비교할 수 있습니다.
+- [첫 화면](https://helloalcedo.github.io/homelab-notes/)에서 스크롤하면 물총새를 따라 수면 아래로 내려갑니다. 새와 물결, 글자와 물고기는 모두 같은 점들이 자리를 옮겨 만든 모습입니다. 라이브러리 없이 WebGL2로 작성했습니다.
+- [복원 검사](https://helloalcedo.github.io/homelab-notes/#restore) 장면의 물고기는 223마리로, 대조한 파일 수와 같습니다. 백업에 넣은 변화를 고르면 검사기의 판정을 볼 수 있습니다. [배포 검사](https://helloalcedo.github.io/homelab-notes/#release) 장면에서는 기존 검사와 개선한 검사를 바꿔 가며 같은 오류를 비교합니다.
+- 메뉴의 `30초 요약`은 결과와 근거 링크만 모아 보여 줍니다. 검색은 `/`, `Ctrl+K`, `⌘K`로 엽니다. 두 창 모두 `Esc`로 닫습니다.
+- 오른쪽 아래 버튼으로 움직임을 멈출 수 있고, 다음 페이지에서도 그 선택을 유지합니다. 운영체제에서 동작 줄이기를 켠 경우에는 처음부터 정지 화면으로 보여 줍니다. 고대비 모드이거나 WebGL2 또는 JavaScript를 쓸 수 없으면 같은 내용이 일반 문서로 나옵니다.
 - [노트 읽기](https://helloalcedo.github.io/homelab-notes/notes/reader-retry/)에서 다음 글을 받지 못하면 주소와 스크롤 위치를 유지합니다. 검색 색인이 없을 때는 [전체 글 목록](https://helloalcedo.github.io/homelab-notes/search/)에서 선택할 수 있습니다.
-- [Tour](https://helloalcedo.github.io/homelab-notes/tour/#lab)는 여섯 장면으로 구성합니다. 이전 홈의 `#lab`, `#work`, `#notes` 링크도 해당 장면으로 이어집니다. 메뉴는 `Esc`로 닫고 검색은 `/`, `Ctrl+K` 또는 `⌘K`로 엽니다.
-- 동작 줄이기, 고대비 화면, Canvas 2D, JavaScript가 꺼진 환경도 고려했습니다. [디자인 기준과 확인 기록](docs/design.md) · [입자와 글꼴의 출처](docs/particle-provenance.md)
+- 여섯 장면으로 둘러보던 Tour는 홈으로 합쳤습니다. 예전 `/tour/` 주소는 홈으로 이어집니다.
 
-선택 검사는 Node.js 22.7 이상 또는 Python용 Playwright와 Chromium으로 실행합니다. 일반 빌드에는 이 도구들이 필요하지 않습니다.
+[디자인 기준과 확인 기록](docs/design.md) · [입자, 글꼴과 공유 자료의 출처](docs/particle-provenance.md)
+
+계산 코드와 브라우저 검사는 따로 실행합니다. 일반 빌드에는 아래 도구가 필요하지 않습니다.
 
 ```sh
-node --test scripts/tests/*.mjs
-python3 scripts/tests/browser_harden.py
-python3 scripts/tests/browser_fonts.py
+node --test scripts/tests/test_*.mjs       # Node.js 22.7 이상
+node --test scripts/tests/browser_site.mjs # Hugo, Node.js용 Playwright, Chromium
 ```
 
-`browser_harden.py`는 터치 취소, 검색 실패, 노트 전환, 프로젝트와 PDF 경로, 입자 실험의 화면 복구, 이전 주소에서의 Tour 장면 이동을 확인합니다. `browser_fonts.py`는 같은 내용을 두 번 빌드해 글꼴 규칙만 바꿉니다. 2026년 12월 30일 Chromium 156에서 첫 방문 시 홈의 글꼴 요청은 15회에서 3회로, 글꼴 응답 본문은 606,020바이트에서 144,228바이트로 줄었습니다. [측정 조건과 한계](docs/design.md#font-measurement)를 함께 확인하세요.
+`browser_site.mjs`는 사이트를 임시 폴더에 빌드하고 실제 브라우저로 엽니다. 홈의 장면과 선택지, 메뉴와 예전 주소, 요약과 검색, 노트 전환 실패, 움직임 멈추기, 인쇄, WebGL2나 JavaScript가 없는 환경, 폭 320px 화면을 확인합니다.
+
+2026년 12월 31일 프로덕션 빌드를 로컬 서버에서 Chromium 159로 처음 열었을 때 홈은 요청 10회에 약 239KB를 받았습니다. HTML·CSS·JavaScript는 gzip으로 압축한 크기이며 글꼴을 포함합니다. 홈에는 이미지 파일이 없습니다. [측정값과 미검증 범위](docs/design.md#2026-12-31)를 함께 확인하세요.
 
 ## 글 작성과 미리보기
 
@@ -64,8 +69,8 @@ make new-project SLUG=restore-lab
 `make serve`는 초안도 보여 줍니다. Hugo가 다른 경로에 있다면 `HUGO_BIN=/path/to/hugo make check`처럼 지정합니다.
 
 1. [작성 가이드](docs/writing-guide.md)에 따라 `content/projects/`에는 설계·구현·검증을, `content/notes/`에는 한 가지 절차나 문제를 기록합니다. 실제 결과와 검증 범위를 확인하고 `draft = false`로 바꿉니다.
-2. 홈은 `featured = true`인 최신 프로젝트 두 개와 최근 노트 세 편을 보여 줍니다. 대표 프로젝트가 없으면 최신 한 편을 씁니다. Tour는 `tour = true`인 프로젝트를 우선하고 추천 노트 한 편과 최신 노트를 중복 없이 고릅니다.
-3. 글을 보강할 때 공개된 PDF, 미리보기, 결과 JSON이 글과 여전히 일치하는지 확인합니다. 이 세 자료는 정적 파일입니다.
+2. 홈에는 복원 검사기와 배포 자동화의 전용 장면이 있습니다. 다른 프로젝트와 최신 노트 세 편은 front matter의 `figure`에 적은 숫자나 짧은 낱말을 입자 글자로 보여 줍니다. `figureLabel`에는 그 숫자의 뜻을, `cardSummary`에는 홈에 쓸 짧은 요약을 적습니다. `figure`를 비워 두면 홈에서 빠지고 목록에는 그대로 나옵니다.
+3. 글을 보강할 때 공개된 PDF, 미리보기, 결과 JSON이 글과 여전히 일치하는지 확인합니다. PDF와 미리보기는 `make serve`를 켠 상태에서 `node scripts/print/make.mjs http://localhost:1313/homelab-notes/`로 다시 만듭니다. 수치는 결과 JSON에서 읽고 문구는 `scripts/print/sheet.html`에 있습니다.
 4. Velog 글은 [초안 틀](docs/templates/velog-story.md)을 참고해 기술 원문에서 별도로 각색합니다. `stories/`와 `draft = true` 파일도 공개 저장소에 커밋하면 누구나 읽을 수 있습니다. 개인 정보, 토큰, 실제 장비 주소를 제외합니다.
 
 ```sh

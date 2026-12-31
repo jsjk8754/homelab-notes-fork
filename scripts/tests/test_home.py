@@ -199,6 +199,14 @@ class Articles(Publishing):
         self.assertNotIn('class="toc"', html)
         self.assertIn("간단한 기록입니다.", html)
 
+    def test_result_links_to_its_section_only_when_there_is_one(self):
+        self.add_record("projects", "proven", 1, 'result = "오류를 찾았습니다."', "\n## 4. 검증 {#results}\n")
+        self.add_record("projects", "claimed", 2, 'result = "오류를 찾았습니다."', "\n## 검증\n")
+        self.build()
+        outcome = '<p class="outcome">오류를 찾았습니다.'
+        self.assertIn(f'{outcome} <a href="#results">검증 결과</a></p>', self.html("projects/proven"))
+        self.assertIn(f"{outcome}</p>", self.html("projects/claimed"))
+
     def test_outline_preserves_article_order_and_section_links(self):
         self.add_record("notes", "procedure", 1, 'summary = "절차 요약"\nfigure = "7"\nfigureLabel = "반복한 횟수"',
                         "\n## 설정 {#setup}\n\n본문\n\n## 검증 {#verify}\n")

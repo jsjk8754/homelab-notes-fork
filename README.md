@@ -69,7 +69,7 @@ make new-project SLUG=restore-lab
 `make serve`는 초안도 보여 줍니다. Hugo가 다른 경로에 있다면 `HUGO_BIN=/path/to/hugo make check`처럼 지정합니다.
 
 1. [작성 가이드](docs/writing-guide.md)에 따라 `content/projects/`에는 설계·구현·검증을, `content/notes/`에는 한 가지 절차나 문제를 기록합니다. 실제 결과와 검증 범위를 확인하고 `draft = false`로 바꿉니다.
-2. 홈에는 복원 검사기와 배포 자동화의 전용 장면이 있습니다. 다른 프로젝트와 최신 노트 세 편은 front matter의 `figure`에 적은 숫자나 짧은 낱말을 입자 글자로 보여 줍니다. `figureLabel`에는 그 숫자의 뜻을, `cardSummary`에는 홈에 쓸 짧은 요약을 적습니다. `figure`를 비워 두면 홈에서 빠지고 목록에는 그대로 나옵니다.
+2. 홈에는 복원 검사기와 배포 자동화의 전용 장면이 있습니다. 다른 프로젝트와 최신 노트 세 편은 front matter의 `figure`에 적은 숫자나 짧은 낱말을 입자 글자로 보여 줍니다. `figureLabel`에는 그 숫자의 뜻을, `cardSummary`에는 홈에 쓸 짧은 요약을 적습니다. `figure`를 비워 두면 홈에서 빠지고 목록에는 그대로 나옵니다. 프로젝트의 검증 절 제목 끝에 `{#results}`를 붙이면 글 첫머리의 `검증 결과` 링크가 그 절로 이어집니다.
 3. 글을 보강할 때 공개된 PDF, 미리보기, 결과 JSON이 글과 여전히 일치하는지 확인합니다. PDF와 미리보기는 `make serve`를 켠 상태에서 `node scripts/print/make.mjs http://localhost:1313/homelab-notes/`로 다시 만듭니다. 수치는 결과 JSON에서 읽고 문구는 `scripts/print/sheet.html`에 있습니다.
 4. Velog 글은 [초안 틀](docs/templates/velog-story.md)을 참고해 기술 원문에서 별도로 각색합니다. `stories/`와 `draft = true` 파일도 공개 저장소에 커밋하면 누구나 읽을 수 있습니다. 개인 정보, 토큰, 실제 장비 주소를 제외합니다.
 

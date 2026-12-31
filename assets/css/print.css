@@ -33,8 +33,10 @@
     .wordmark { margin-bottom: 7mm; font-size: 78pt; }
     .opening, .copy-high { margin: 0; }
     .lead { margin-bottom: 2mm; font-size: 24pt; }
-    .copy, .act-dawn .copy { max-width: none; margin: 0; padding: 0; background: none; mask: none; }
-    .copy h2, .act-dawn .copy h2 { max-width: none; margin-bottom: 3mm; font-size: 19pt; }
+    .copy, .act-dawn .copy { max-width: none; margin: 0; padding: 0; }
+    .copy:not(.copy-high)::before { content: none; }
+    .copy > .is-under { mask: none; }
+    .copy h2, .act-dawn .copy h2 { position: static; max-width: none; margin-bottom: 3mm; font-size: 19pt; }
     .cases, .switch { margin: 4mm 0 0; }
     .cases legend { padding-bottom: 2mm; font-size: 0; }
     .cases legend::after { content: '백업에 넣은 변화와 검사 결과'; font-size: 9.5pt; }

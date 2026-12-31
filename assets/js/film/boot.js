@@ -106,16 +106,29 @@ function openHome(canvas, builder, home) {
       const stage = act.querySelector('.stage'), words = stage.querySelector('.opening, .copy, .plunge');
       room[act.id] = { above: Math.min(stage.offsetHeight, document.documentElement.clientHeight) - words.offsetHeight, below: words.offsetTop + words.offsetHeight };
     }
-    shelf = parseFloat(getComputedStyle(home).getPropertyValue('--shelf')) || 0;
+    room.shelf = shelf = parseFloat(getComputedStyle(home).getPropertyValue('--shelf')) || 0;
     tuck();
   };
-  // In an upright window words that reach the picture pass underneath it.
+  // In an upright window the title stays on the shelf (film.css) and the words
+  // after it pass underneath. They fade once they come closer than they are set.
+  const NEAR = 12, put = (el, name, value) => { if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value); };
   const tuck = () => {
-    const boxes = copies.map(copy => copy.getBoundingClientRect());
-    for (const [i, { top, bottom }] of boxes.entries()) {
-      const under = top < shelf && bottom > 0;
-      copies[i].classList.toggle('is-under', under);
-      if (under) copies[i].style.setProperty('--cut', `${(shelf - top).toFixed(1)}px`);
+    if (!shelf) return;
+    const grounds = [], words = [];
+    for (const copy of copies) {
+      const { top, bottom } = copy.getBoundingClientRect();
+      if (top > innerHeight || bottom < 0) continue;
+      grounds.push([copy, Math.max(0, shelf - top)]);
+      let edge = shelf;
+      for (const el of copy.children) {
+        const box = el.getBoundingClientRect();
+        if (el.localName === 'h2') edge = box.bottom; else words.push([el, edge - box.top]);
+      }
+    }
+    for (const [el, cut] of [...grounds, ...words]) put(el, '--cut', `${cut.toFixed(1)}px`);
+    for (const [el, cut] of words) {
+      put(el, '--fade', `${clamp(cut + NEAR, 0, 42).toFixed(1)}px`);
+      el.classList.toggle('is-under', cut > -NEAR);
     }
   };
   measure();
@@ -132,7 +145,8 @@ function openHome(canvas, builder, home) {
   film.measure = measure;
   film.scene.room = room;
   new ResizeObserver(measure).observe(home);
-  addEventListener('scroll', () => { if (shelf) tuck(); }, { passive: true });
+  // A moving film does this with every frame, after the words have moved.
+  addEventListener('scroll', () => { if (film.reduced) tuck(); }, { passive: true });
 
   const { scene } = film, choice = scene.choice;
   const pick = (name, value) => { const input = home.querySelector(`input[name="${name}"][value="${value}"]`); if (input) input.checked = true; };
@@ -152,6 +166,7 @@ function openHome(canvas, builder, home) {
   const marks = [...home.querySelectorAll('[data-mark]')], readout = home.querySelector('[data-readout]');
   let told = 0;
   function frame() {
+    tuck();
     film.calm = Boolean(document.querySelector('dialog[open]'));
     const { hold, hand } = film, now = film.shots[film.index + (hand > .5 ? 1 : 0)].layout;
     if (now !== 'restore') choice.restore = undefined;

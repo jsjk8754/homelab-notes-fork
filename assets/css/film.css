@@ -100,9 +100,9 @@
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .act { view-timeline: --act; }
-      .act:not(.act-surface) .copy > *, .plunge { animation: surface linear both, sink linear both; animation-timeline: --act, --act; animation-range: entry 46% entry 96%, exit 4% exit 52%; }
+      .act:not(.act-surface) .copy > *, .act .copy::before, .plunge { animation: surface linear both, sink linear both; animation-timeline: --act, --act; animation-range: entry 46% entry 96%, exit 4% exit 52%; }
       .dust-on .act .copy > h2, .dust-on .plunge { animation: none; }
-      .act-dawn .copy > * { animation-name: surface; }
+      .act-dawn .copy > *, .act-dawn .copy::before { animation-name: surface; }
       .opening, .opening-actions, .descend { animation: sink linear both; animation-timeline: scroll(root); animation-range: 30svh 84svh; }
     }
   }
@@ -122,23 +122,27 @@
   }
   @media (max-width: 760px), (max-height: 520px) { .depth, .descend { display: none; } }
 
-  /* In an upright window the picture keeps the upper part, down to the shelf,
-     and words that reach it pass underneath (`tuck` in boot.js). */
+  /* In an upright window the picture keeps the upper part, down to the shelf.
+     A title that comes up to it stays there, and the words after it pass
+     underneath (`tuck` in boot.js), so picture and title are always whole. */
   @media (max-aspect-ratio: 1/1) {
     .acts { --shelf: calc(20lvh + 27vw); }
     .stage { align-items: end; padding: 84px var(--gutter) 30px; }
     .act:where(:not(.act-surface, .act-dive, #refraction)) .stage { padding-top: calc(var(--shelf) - 40px); }
     .act:where(:not(.act-surface, .act-dive, #refraction)) .stage::before { content: none; }
     .copy { max-width: none; }
-    .copy:not(.copy-high) { margin: 0 calc(-1 * var(--gutter)) -30px; padding: 64px var(--gutter) 30px; background: linear-gradient(transparent, rgb(2 6 12 / .74) 92px, rgb(2 6 12 / .84) calc(100% - 130px), transparent); }
-    .copy.is-under { mask: linear-gradient(transparent calc(var(--cut) - 2px), #000 calc(var(--cut) + 34px)); }
+    .copy:not(.copy-high) { position: relative; margin: 0 calc(-1 * var(--gutter)) -30px; padding: 64px var(--gutter) 30px; }
+    .copy:not(.copy-high)::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent, rgb(2 6 12 / .74) 92px, rgb(2 6 12 / .84) calc(100% - 130px), transparent); mask: linear-gradient(transparent calc(var(--cut, 0px) - 12px), #000 calc(var(--cut, 0px) + 30px)); }
+    #feather .copy::before { background: linear-gradient(transparent, rgb(2 5 11 / .84) 72px, rgb(2 5 11 / .92) calc(100% - 48px), transparent); }
+    .copy:not(.copy-high) > h2 { position: sticky; top: calc(var(--shelf) + 4px); }
+    .copy > .is-under { mask: linear-gradient(transparent var(--cut), rgb(0 0 0 / .2) calc(var(--cut) + .45 * var(--fade)), #000 calc(var(--cut) + var(--fade))); }
     .copy h2, .act-note h2 { margin-bottom: 12px; font-size: clamp(27px, 7.6vw, 44px); }
     .copy-high { align-self: start; margin-top: 0; }
     #refraction .stage::before { inset: 0 0 46%; background: linear-gradient(rgb(2 6 12 / .8), rgb(2 6 12 / .5) 60%, transparent); mask: linear-gradient(transparent, #000 24%); }
     .copy .go { margin-top: 12px; }
     .copy .figure-label { margin-bottom: 14px; }
     .cases { margin-top: 14px; }
-    .cases legend { padding-bottom: 8px; font-size: 15px; }
+    .cases legend { padding-bottom: 8px; font-size: 15px; text-wrap: balance; }
     .cases label { min-height: 40px; }
     .gate li { min-height: 36px; }
     .switch { margin-top: 14px; }
@@ -159,7 +163,10 @@
   :is(.no-film, :root:not(.js)) {
     .act::before { content: none; }
     .stage { position: relative; min-height: 0; padding-block: clamp(70px, 11vh, 130px); }
-    .act .copy { margin: 0; padding: 0; background: none; mask: none; }
+    .act .copy { margin: 0; padding: 0; }
+    .act .copy::before { content: none; }
+    .act .copy > h2 { position: static; }
+    .copy > .is-under { mask: none; }
     .act-surface .stage { min-height: 100svh; padding-block: 110px 60px; }
     .wordmark { top: 76%; }
     .act .copy > *, .act .plunge, .act .opening, .act .opening-actions { animation: none; }

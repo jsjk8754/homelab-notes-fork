@@ -273,6 +273,11 @@ describe('site', { concurrency: 3 }, () => {
       await film(page);
       const lost = await page.evaluate(async () => {
         const lost = [], shelf = parseFloat(getComputedStyle(document.querySelector('.acts')).getPropertyValue('--shelf'));
+        // Words that pass under the title can be read below the edge they fade at.
+        const ceiling = el => {
+          const part = shelf && el.closest('.copy > .is-under');
+          return part ? part.getBoundingClientRect().top + parseFloat(part.style.getPropertyValue('--cut')) + parseFloat(part.style.getPropertyValue('--fade')) : 0;
+        };
         for (const act of document.querySelectorAll('.act')) {
           const unseen = new Set([...act.querySelectorAll('.lead, .plunge, .copy :is(h2, p, legend, label, li, dl > div, .go, .cta)')].filter(el => el.checkVisibility() && el.offsetHeight > 1));
           const box = act.getBoundingClientRect(), from = box.top + scrollY;
@@ -281,17 +286,20 @@ describe('site', { concurrency: 3 }, () => {
             await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
             for (const el of unseen) {
               const { top, bottom } = el.getBoundingClientRect();
-              if (top >= (el.closest('.is-under') ? shelf : 0) && bottom <= innerHeight) unseen.delete(el);
+              if (top >= ceiling(el) && bottom <= innerHeight) unseen.delete(el);
             }
           }
           lost.push(...[...unseen].map(el => `${act.id}: ${el.textContent.trim().slice(0, 24)}`));
+          // In an upright window the title is whole where the act comes to rest.
+          const title = act.querySelector('.copy:not(.copy-high) h2')?.getBoundingClientRect();
+          if (shelf && title && (title.top < shelf || title.bottom > innerHeight)) lost.push(`${act.id}: title at ${title.top}`);
         }
         return lost;
       });
       assert.deepEqual(lost, []);
-      // Only an upright window has the words pass under the picture.
+      // Only an upright window has the words pass under the title.
       await page.evaluate(() => { const { top, height } = document.getElementById('restore').getBoundingClientRect(); scrollTo({ top: top + scrollY + height - innerHeight, behavior: 'instant' }); });
-      const under = () => page.locator('#restore .copy').evaluate(copy => copy.matches('.is-under') && getComputedStyle(copy).maskImage !== 'none');
+      const under = () => page.locator('#restore .copy > p').evaluate(words => words.matches('.is-under') && getComputedStyle(words).maskImage !== 'none');
       await page.waitForFunction(() => document.querySelector('#restore .go').getBoundingClientRect().bottom <= innerHeight);
       assert.equal(await under(), height > width);
     }));

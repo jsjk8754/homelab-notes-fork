@@ -16,8 +16,10 @@ const wave = (t, speed, by = 1) => Math.sin(t * speed) * by;
 // window the picture is fitted into it.
 const above = (s, id) => s.room?.[id]?.above ?? s.height * .5;
 const below = (s, id) => s.height - (s.room?.[id]?.below ?? s.height * .4);
-// Halfway up that room, or on the shelf that film.css keeps for the picture.
+// Halfway up that room, or up the part that film.css keeps for the picture.
 const aloft = (s, id) => 1 - Math.max(.4, above(s, id) / s.height);
+// From there down to the title: no picture may reach further.
+const drop = (s, id) => Math.max(s.room?.shelf ?? 0, above(s, id) + 56) - (1 - aloft(s, id)) * s.height / 2;
 
 /* 1 ─ The name on the water ─────────────────────────────────────────────── */
 const surface = {
@@ -106,7 +108,8 @@ const COLS = 13, ROWS = 18, ODD = 84;
 const herd = (random => Array.from({ length: FILES + 1 }, (_, k) => ({
   col: k % COLS, row: Math.floor(k / COLS), a: random() * TAU, r: 9 + random() * 10, y: (random() - .5) * 17, pace: .32 + random() * .2, size: 1 + random() * .2, phase: random() * TAU,
 })))(randomizer(11));
-const slot = f => [(f.col - (COLS - 1) / 2 + (f.row % 2 ? .25 : -.25)) * 3, ((ROWS - 1) / 2 - f.row) * 1.72, Math.cos((f.col - 6) * .18) * 5 - 5];
+// In an upright window the lines close up to leave the title room.
+const slot = (f, P) => [(f.col - (COLS - 1) / 2 + (f.row % 2 ? .25 : -.25)) * 3, ((ROWS - 1) / 2 - f.row) * lerp(1.72, 1.5, P), Math.cos((f.col - 6) * .18) * 5 - 5];
 export const VERDICTS = ['match', 'missing', 'extra', 'changed', 'wrong-commit'];
 export const restore = {
   layout: 'restore',
@@ -128,14 +131,14 @@ export const restore = {
     // The sheet of light crosses the files. A wrong commit stops it before the first one.
     const sweep = s.film.reduced ? 1 : clamp((age - .35) / 1.5), sheetX = wrong ? -22 : lerp(-22, 22, smoother(0, 1, sweep));
     bone(s.rig, SHEET, [sheetX, DEPTH.restore, 1.5], 1, undefined, order * (wrong ? .5 : 1 - smooth(.86, 1, sweep)));
-    const odd = verdict === 'extra' ? FILES : ODD, target = slot(herd[odd]), seen = !wrong && verdict !== 'match' && sheetX > target[0];
+    const odd = verdict === 'extra' ? FILES : ODD, target = slot(herd[odd], s.portrait), seen = !wrong && verdict !== 'match' && sheetX > target[0];
     const pace = rate => (s.film.reduced ? 1 : 1 - Math.exp(-dt * rate)); // a still shows the end of it
     s.alarm = lerp(s.alarm ?? 0, seen ? 1 : 0, pace(7));
     s.stray = lerp(s.stray ?? 0, wrong ? 1 : 0, pace(3));
     s.hunt = lerp(s.hunt ?? 0, seen ? 1 : 0, pace(2.4));
     if (verdict !== 'match' && !wrong) s.found = [target[0], DEPTH.restore + target[1], target[2]];
     herd.forEach((f, k) => {
-      const a = f.a + t * f.pace, ball = [Math.cos(a) * f.r, f.y + wave(t + f.phase, .8, .6), Math.sin(a) * f.r * .8], grid = slot(f);
+      const a = f.a + t * f.pace, ball = [Math.cos(a) * f.r, f.y + wave(t + f.phase, .8, .6), Math.sin(a) * f.r * .8], grid = slot(f, s.portrait);
       const late = smoother(0, 1, clamp(order * 1.6 - (f.col / COLS) * .6));
       const p = grid.map((v, i) => lerp(ball[i], v, late)); p[1] += DEPTH.restore + wave(t * 1.3 + f.phase, 1, .07 * late);
       const round = [-Math.sin(a), 0, Math.cos(a) * .8], turn = lerp(1, -1, s.stray);
@@ -159,10 +162,10 @@ const berth = [[5.2, -7.2], [5.2, 7.2], [-5.2, -7.2], [-5.2, 7.2]]; // height, d
 export const release = {
   layout: 'release',
   view(h, s) {
-    const P = s.portrait, t = s.time, fov = 34, d = lerp(1, 2.1, P), swing = lerp(-.95, -.72, h) + wave(t, .16, .02);
+    const P = s.portrait, t = s.time, fov = 34, d = lerp(1, 2.1 * Math.max(1, .175 * s.height / drop(s, 'release')), P), swing = lerp(-.95, -.72, h) + wave(t, .16, .02);
     s.fine = lerp(s.fine ?? 0, s.strict ? 1 : 0, s.film.reduced ? 1 : .06);
     return shot(under, {
-      eye: [Math.sin(swing) * 60 * d, DEPTH.release + 10, Math.cos(swing) * 60 * d], at: [-1, DEPTH.release, 0], fov, shift: [lerp(.38, 0, P), lerp(0, aloft(s, 'release'), P)],
+      eye: [Math.sin(swing) * 60 * d, DEPTH.release + 10, Math.cos(swing) * 60 * d], at: [-1, DEPTH.release, 0], fov, shift: [lerp(.38, 0, P), lerp(0, aloft(s, 'release') + .03, P)],
       bird: { ...still().bird, p: [0, DEPTH.release + 40, 0], scale: .6 }, deep: [.0006, .0035, .010], shallow: [.006, .035, .07], shafts: .7,
       net: [s.fine, 1.6, DEPTH.release, 1], focus: 60 * d, aperture: 3, current: [5, 0, 0, 0], exposure: 1.3, turbulence: 24,
     });

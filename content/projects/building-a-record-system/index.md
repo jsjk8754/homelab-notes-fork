@@ -1,16 +1,12 @@
 +++
 title = "홈랩 노트 배포 자동화"
 date = 2026-09-24
-lastmod = 2026-12-30
+lastmod = 2026-12-31
 summary = "Hugo가 만든 페이지와 검색 색인, 스크립트를 검사합니다. 하나라도 맞지 않으면 GitHub Actions가 배포를 중단합니다."
 tags = ["hugo", "github", "python", "ci-cd"]
 topics = ["automation", "publishing"]
 category = "Delivery"
 draft = false
-featured = true
-tour = true
-tourResult = "차단한 오류 1종 → 4종"
-homeIntro = ["같은 빌드에 네 가지 오류를 하나씩 넣었습니다. 검색 색인과 파일 검사를 보강해 기존에 놓치던 세 가지도 잡아냈습니다."]
 result = "오류 네 가지 중 기존 검사는 한 가지를, 새 검사는 네 가지 모두를 차단했습니다."
 stack = ["Hugo", "Python", "GitHub Actions"]
 role = "개인 프로젝트"
@@ -65,7 +61,9 @@ python3 scripts/release_drill.py
 
 ## 배포 뒤에도 글을 읽을 수 있게 {#4-인터랙티브-입구와-정적-기록}
 
-빌드 검사는 방문자의 네트워크나 그래픽 장치까지 확인할 수 없습니다. [홈]({{< relref "/" >}})과 [여섯 장면의 Tour]({{< relref "/tour" >}}#intro)는 WebGL을 쓸 수 없으면 Canvas 2D로 전환합니다. JavaScript를 끄면 HTML 링크로 글을 열 수 있습니다. 작은 화면에서 새의 윤곽을 유지하는 방법은 [입자 밀도 실험]({{< relref "/notes/mobile-particles" >}})에 정리했습니다.
+빌드 검사는 방문자의 네트워크나 그래픽 장치까지 확인할 수 없습니다. [홈]({{< relref "/" >}})의 입자는 WebGL2로 그리지만 제목과 본문, 링크는 모두 HTML입니다. WebGL2나 JavaScript를 쓸 수 없으면 입자만 빠지고 같은 내용이 일반 문서로 남습니다.
+
+2026년 12월 31일에 화면을 새로 만들면서 여섯 장면으로 나눴던 Tour를 홈으로 합쳤습니다. 이전 주소 `/tour/`로 들어오면 홈으로 이동합니다. 그 전 화면에서 작은 새의 윤곽을 유지한 방법은 [입자 밀도 실험]({{< relref "/notes/mobile-particles" >}})에 정리했습니다.
 
 검색 색인을 불러오지 못하면 [전체 글 목록]({{< relref "/search" >}})을 남깁니다. 노트를 넘기다 오류가 나면 [현재 주소와 읽던 위치를 유지합니다]({{< relref "/notes/reader-retry" >}}).
 

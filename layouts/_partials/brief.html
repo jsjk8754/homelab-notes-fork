@@ -1,0 +1,35 @@
+{{- $recovery := site.GetPage "/projects/restore-check" -}}
+{{- $delivery := site.GetPage "/projects/building-a-record-system" -}}
+{{- if and $recovery $delivery -}}
+{{- $restore := partialCached "evidence.html" "restore" "restore" -}}
+<dialog class="brief" id="brief" aria-labelledby="brief-title">
+  <div class="brief-sheet">
+    <button class="brief-close" type="button" data-brief-close>닫기</button>
+    <h2 id="brief-title">홈랩에서 백업과 배포를 검증하는 도구를 만듭니다.</h2>
+    <dl class="brief-results">
+      <div>
+        <dt><strong>{{ $restore.files }}</strong>개 파일을 대조</dt>
+        <dd>Git 번들을 빈 폴더에 복원하고 ZIP과 비교합니다. 누락, 추가, 1바이트 변경, 버전 불일치를 서로 구분했습니다. <a href="{{ $recovery.RelPermalink }}">{{ $recovery.Title }}</a></dd>
+      </div>
+      <div>
+        <dt>차단한 오류 <strong>1</strong>종에서 <strong>4</strong>종으로</dt>
+        <dd>정상 빌드에 오류 네 가지를 하나씩 넣어 배포 검사를 시험했습니다. 기존 검사가 놓친 세 가지를 새 검사가 막았습니다. <a href="{{ $delivery.RelPermalink }}">{{ $delivery.Title }}</a></dd>
+      </div>
+    </dl>
+    <h3>일하는 방식</h3>
+    <ul>
+      <li>오류를 일부러 넣어 검사기부터 시험합니다. <a href="{{ $delivery.RelPermalink }}#results">검사 전후 비교</a></li>
+      <li>커밋과 실행 환경을 남겨 다른 사람이 다시 실행할 수 있게 합니다. <a href="{{ $recovery.RelPermalink }}#replay">재현 명령</a></li>
+      <li>확인하지 못한 범위도 함께 적습니다. <a href="{{ $recovery.RelPermalink }}#limits">검증 한계</a></li>
+    </ul>
+    <h3>사용한 기술</h3>
+    <p>Python, Git, Linux, GitHub Actions, Hugo, JavaScript, WebGL2</p>
+    <p class="brief-note">2026년 9월부터 운영한 개인 프로젝트입니다. 코드 작성과 테스트에 AI 코딩 도구를 활용했습니다.</p>
+    <div class="brief-actions">
+      {{ if fileExists "static/alcedo-portfolio.pdf" }}<a class="cta" href="{{ "alcedo-portfolio.pdf" | relURL }}">한 장 요약 (PDF)</a>{{ end }}
+      {{ with site.Params.email }}<a class="go" href="mailto:{{ . }}">이메일 보내기{{ partial "bill.html" . }}</a>{{ end }}
+      <a class="go" href="{{ site.Params.repositoryURL }}">GitHub 저장소{{ partial "bill.html" . }}</a>
+    </div>
+  </div>
+</dialog>
+{{- end }}

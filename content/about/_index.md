@@ -1,5 +1,6 @@
 +++
-title = "About"
+title = "소개"
+headline = "성공 표시보다 실제 상태를 확인합니다"
 date = 2026-09-24
 lastmod = 2026-12-30
 summary = "Alcedo의 개인 프로젝트와 작업 방식, 코드와 재현 자료"

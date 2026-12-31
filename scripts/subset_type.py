@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Refresh the two high-priority Korean WOFF2 subsets after a content change.
+"""Refresh the WOFF2 subsets for the text this site already uses.
 
-Optional maintainer step only. Use production HTML and the upstream font pinned
-in docs/particle-provenance.md. No network access or font tooling in the build.
+Optional maintainer step after a content change; the site builds and reads
+correctly without it, because css/shards.css covers every other character. Use
+production HTML and the font files pinned in docs/particle-provenance.md:
+
+    hugo --environment production --destination /tmp/site
+    python3 scripts/subset_type.py PRETENDARD.ttf DIPHYLLEIA_KO.woff2 DIPHYLLEIA_LATIN.woff2 /tmp/site
+
+Needs fonttools and brotli. No network access.
 """
 
 import argparse
@@ -12,79 +18,117 @@ from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets"
-SOURCE_DIGEST = "11f8d5de6f1b79195efba3828aaa2ec95c1178f5ae976fb23c8d53250a9938f3"
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+DIGESTS = {
+    "text": "3090ccde0442bb347aa7685d9ba8b17436a60682df6e8f92a9a670de14056e22",
+    "korean": "8394b55b86f5c92d173e63bed054b4cfb7d4b551ad602652008a506d7400a02f",
+}
+ASCII = {chr(code) for code in range(0x20, 0x7F)}
+DISPLAY_TAGS = {"h1", "h2", "h3", "blockquote", "dt"}
+DISPLAY_CLASSES = {"lead", "plunge", "article-next", "topic-list", "search-results"}
+VOID = {"br", "img", "input", "link", "meta", "hr", "source", "wbr"}
 
 
-class KoreanText(HTMLParser):
+class PageText(HTMLParser):
+    """Split a page into all visible text and text set in the display face."""
+
     def __init__(self):
         super().__init__()
-        self.ignore = False
-        self.text = set()
+        self.stack = []
+        self.text, self.display = set(), set()
 
     def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style"):
-            self.ignore = True
+        attrs = dict(attrs)
+        # Scene names, and the words that the film writes in points.
+        for name in ("placeholder", "data-figure", "data-label", "data-word"):
+            self.text.update(attrs.get(name) or "")
+        for name in ("placeholder", "data-figure", "data-word"):
+            self.display.update(attrs.get(name) or "")
+        if tag not in VOID:
+            classes = set((attrs.get("class") or "").split())
+            self.stack.append((tag, tag in DISPLAY_TAGS or bool(classes & DISPLAY_CLASSES)))
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style"):
-            self.ignore = False
+        while self.stack and self.stack.pop()[0] != tag:
+            pass
 
     def handle_data(self, data):
-        if not self.ignore:
-            self.text.update(ord(ch) for ch in data if "가" <= ch <= "힣")
+        if any(tag in ("script", "style") for tag, _ in self.stack):
+            return
+        self.text.update(data)
+        if any(display for _, display in self.stack):
+            self.display.update(data)
 
 
-def syllables(path):
-    parser = KoreanText()
-    parser.feed(path.read_text(encoding="utf-8"))
-    parser.close()
-    return parser.text
+def characters(site):
+    text, display = set(ASCII), set(ASCII)
+    for path in site.rglob("*.html"):
+        page = PageText()
+        page.feed(path.read_text(encoding="utf-8"))
+        page.close()
+        text |= page.text
+        display |= page.display
+    # Messages that scripts write later.
+    for path in (ASSETS / "js").rglob("*.js"):
+        text.update(ch for ch in path.read_text(encoding="utf-8") if "가" <= ch <= "힣")
+    return ({ch for ch in text if ch.isprintable()}, {ch for ch in display if ch.isprintable()})
 
 
-def face(source, name, codes):
-    if not codes:
-        raise ValueError(f"No Korean text found for {name}")
+def face(font, name, family, wanted, weight="400", style="normal"):
+    codes = sorted(set(map(ord, wanted)) & set(font.getBestCmap()))
     options = subset.Options()
     options.hinting = False
+    options.layout_features = ["*"]
     tool = subset.Subsetter(options=options)
-    tool.populate(unicodes=sorted(codes))
-    font = TTFont(source, recalcTimestamp=False)
+    tool.populate(unicodes=codes)
     tool.subset(font)
-    if set(font.getBestCmap()) != codes:
-        raise ValueError("Unexpected font coverage")
+    if "fvar" in font:
+        font = instancer.instantiateVariableFont(font, {"wght": (400, 700)})
     font.flavor = "woff2"
     output = ASSETS / "fonts" / f"{name}.woff2"
     output.parent.mkdir(exist_ok=True)
     font.save(output)
-    print(f"{output.name}  {len(codes)} syllables  {output.stat().st_size} bytes")
-    ranges = ",".join(f"U+{code:X}" for code in sorted(codes))
+    print(f"{output.name}  {len(codes)} characters  {output.stat().st_size} bytes")
     return """@font-face {
-  font-family: 'Korean';
-  font-style: normal;
-  font-weight: 400 600;
+  font-family: '%s';
+  font-style: %s;
+  font-weight: %s;
   font-display: swap;
   src: url("{{ (resources.Get "fonts/%s.woff2" | fingerprint).RelPermalink }}") format('woff2');
   unicode-range: %s;
 }
-""" % (name, ranges)
+""" % (family, style, weight, name, ",".join(f"U+{code:X}" for code in codes))
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("site", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for name in ("text", "korean", "latin", "site"):
+        parser.add_argument(name, type=Path)
     args = parser.parse_args()
-    if sha256(args.source.read_bytes()).hexdigest() != SOURCE_DIGEST:
-        parser.error("Use the pinned Noto Serif KR variable font")
-    cover = syllables(args.site / "index.html")
-    all_text = set().union(*(syllables(path) for path in args.site.rglob("*.html")))
-    css = "/* Generated by scripts/subset_type.py. Other text falls back to fonts.css. */\n"
-    css += face(args.source, "ko-cover", cover)
-    css += face(args.source, "ko-reading", all_text - cover)
-    (ASSETS / "css/priority-fonts.css").write_text(css, encoding="utf-8")
+    for name, digest in DIGESTS.items():
+        if sha256(getattr(args, name).read_bytes()).hexdigest() != digest:
+            parser.error(f"Use the pinned {name} font")
+    text, display = characters(args.site)
+    script = TTFont(ROOT / "static/fonts/instrument-italic.ttf", recalcTimestamp=False)
+    css = "/* Generated by scripts/subset_type.py. Other characters fall back to shards.css. */\n"
+    css += face(TTFont(args.text, recalcTimestamp=False), "text", "Alcedo Text", text, "400 700")
+    rest = set(display)
+    for path, name in ((args.korean, "display"), (args.latin, "display-latin")):
+        font = TTFont(path, recalcTimestamp=False)
+        rest -= set(map(chr, font.getBestCmap()))
+        css += face(font, name, "Alcedo Display", display)
+    # Neither of them has signs such as the arrow. Take those out of the shards.
+    for path in sorted((ROOT / "static/fonts/diphylleia").glob("*.woff2")):
+        font = TTFont(path, recalcTimestamp=False)
+        found = rest & set(map(chr, font.getBestCmap()))
+        if found:
+            css += face(font, f"display-{path.stem}", "Alcedo Display", found)
+    css += face(script, "script", "Alcedo Script", ASCII | set("·×’“”"), style="italic")
+    (ASSETS / "css/type.css").write_text(css, encoding="utf-8")
 
 
 if __name__ == "__main__":

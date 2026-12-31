@@ -1,23 +1,13 @@
 {{ define "main" }}
 {{ $notes := where .RegularPages "Section" "notes" }}
-<div class="shell archive tag-archive"{{ if $notes }} id="notes"{{ end }}>
-  <header class="page-heading">
-    <a class="back-link all-scope" href="{{ "tags/" | relURL }}">모든 주제 {{ partial "arrow.html" . }}</a>
-    {{ if $notes }}<a class="back-link notes-scope" href="{{ "notes/" | relURL }}">노트 목록 {{ partial "arrow.html" . }}</a>{{ end }}
+<div class="page archive tag-archive"{{ if $notes }} id="notes"{{ end }}>
+  <header class="archive-heading">
+    <a class="back-link all-scope" href="{{ "tags/" | relURL }}">모든 주제</a>
+    {{ if $notes }}<a class="back-link notes-scope" href="{{ "notes/" | relURL }}">노트 목록</a>{{ end }}
     <h1>#{{ .Title }}</h1>
-    <div class="archive-intro all-scope">
-      <p>이 주제로 남긴 기록입니다.</p>
-      <p class="archive-count" lang="en">{{ $count := len .RegularPages }}{{ printf (cond (eq $count 1) "%02d RECORD" "%02d RECORDS") $count }}</p>
-    </div>
-    {{ if $notes }}
-      <div class="archive-intro notes-scope">
-        <p>이 주제로 남긴 노트입니다.</p>
-        <p class="archive-count" lang="en">{{ $count := len $notes }}{{ printf (cond (eq $count 1) "%02d NOTE" "%02d NOTES") $count }}</p>
-      </div>
-    {{ end }}
+    <p class="all-scope">이 주제로 남긴 기록 {{ len .RegularPages }}개입니다.</p>
+    {{ if $notes }}<p class="notes-scope">이 주제로 남긴 노트 {{ len $notes }}개입니다.</p>{{ end }}
   </header>
-  <div class="record-list">
-    {{ range .RegularPages.ByDate.Reverse }}{{ partial "note-row.html" (dict "page" .) }}{{ end }}
-  </div>
+  <div class="record-list">{{ range .RegularPages.ByDate.Reverse }}{{ partial "record-row.html" (dict "page" .) }}{{ end }}</div>
 </div>
 {{ end }}

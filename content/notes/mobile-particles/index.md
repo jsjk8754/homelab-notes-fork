@@ -1,24 +1,27 @@
 +++
 title = "휴대폰에서도 선명한 입자 물총새"
 date = 2026-12-30
+lastmod = 2026-12-31
 summary = "작은 화면에서 눈과 부리가 뭉개지던 문제를 화면 배율에 따라 입자 수와 크기를 바꿔 해결한 과정입니다."
 cardSummary = "화면 배율을 바꿔 가며 물총새의 눈을 네 배로 확대해 봅니다."
-tourTitle = "모바일 입자 밀도"
-tourSummary = "눈 주변을 4배로 확대해 비교합니다."
 category = "Rendering"
 tags = ["webgl", "canvas", "javascript"]
 topics = ["graphics", "performance"]
 draft = false
+figure = "128,000"
+figureLabel = "3배 화면에 쓰는 표본 수"
 repository = "https://github.com/helloalcedo/homelab-notes/blob/d527850fe3f4afde0a993252eb9a4ff38faca80e/assets/js/landing/cloud.js"
 +++
 
 ## 눈 주변을 확대해 보면 {#study}
 
-[첫 화면]({{< relref "/" >}})의 물총새는 흰 점으로 그립니다. 큰 화면에서는 깃털이 잘 보였지만 휴대폰에서는 눈과 부리의 경계가 흐려졌습니다. 작은 그림 안에 점을 더 정확히 놓으려면 화면을 구성하는 물리 픽셀 수부터 알아야 합니다.
+2026년 12월 30일까지 이 사이트의 첫 화면은 물총새를 흰 점으로 그렸습니다. 큰 화면에서는 깃털이 잘 보였지만 휴대폰에서는 눈과 부리의 경계가 흐려졌습니다. 작은 그림 안에 점을 더 정확히 놓으려면 화면을 구성하는 물리 픽셀 수부터 알아야 합니다.
+
+12월 31일에는 [첫 화면]({{< relref "/" >}})을 새 입자 엔진으로 다시 만들었습니다. 지금은 그림에서 점을 뽑지 않고 코드로 만든 입체 위에 점을 놓습니다. 이 글은 그 전 화면의 기록이며, 아래 비교는 당시의 표본 생성 코드를 그대로 실행합니다.
 
 {{< density-study >}}
 
-가로 390px, 세로 844px로 고정하고 픽셀 비율만 바꿨습니다. 홈의 [표본 생성 코드](https://github.com/helloalcedo/homelab-notes/blob/d527850fe3f4afde0a993252eb9a4ff38faca80e/assets/js/landing/cloud.js#L42-L105)를 사용하되, 점을 비교하기 쉽도록 날갯짓과 주변에 흩날리는 점을 빼고 Canvas 2D로 그립니다. 스크립트나 원본 그림을 불러오지 못하면 같은 코드로 그린 2배 화면을 보여 줍니다.
+가로 390px, 세로 844px로 고정하고 픽셀 비율만 바꿨습니다. 당시 홈의 [표본 생성 코드](https://github.com/helloalcedo/homelab-notes/blob/d527850fe3f4afde0a993252eb9a4ff38faca80e/assets/js/landing/cloud.js#L42-L105)를 사용하되, 점을 비교하기 쉽도록 날갯짓과 주변에 흩날리는 점을 빼고 Canvas 2D로 그립니다. 스크립트나 원본 그림을 불러오지 못하면 같은 코드로 그린 2배 화면을 보여 줍니다.
 
 ## 크기와 밀도를 함께 바꾸기 {#density}
 

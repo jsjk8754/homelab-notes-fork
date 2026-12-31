@@ -104,7 +104,7 @@ const rows = Object.entries(CASES).map(([id, name]) => {
 }).join('');
 
 const [card, cover] = await Promise.all([
-  frame(1200, 630, { by: [.7, -2.2, 0], bird: { scale: .66 }, aperture: 4, focus: 42, eye: [0, 5.8, 46], at: [0, 7.9, 0] },
+  frame(1200, 630, { by: [.7, -2.2, 0], bird: { scale: .66 }, aperture: 4, focus: 42, eye: [0, 5.8, 46], at: [0, 7.9, 0], shift: [0, 0] },
     '.opening { margin-top: -26px !important; } .lead { opacity: 1 !important; font-size: 46px !important; } .opening p:last-child { font-size: 21px !important; }'),
   frame(1240, 735, { by: [-.1, -1.85, 0], bird: { scale: .77 }, aperture: 4, focus: 43.5, eye: [0, 7, 44.4], at: [0, 8.6, 0], fov: 36, shift: [0, .05], vignette: .3 }, 'main { visibility: hidden !important; }'),
 ]);

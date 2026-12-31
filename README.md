@@ -54,9 +54,9 @@ node --test scripts/tests/test_*.mjs       # Node.js 22.7 이상
 node --test scripts/tests/browser_site.mjs # Hugo, Node.js용 Playwright, Chromium
 ```
 
-`browser_site.mjs`는 사이트를 임시 폴더에 빌드하고 실제 브라우저로 엽니다. 홈의 장면과 선택지, 메뉴와 예전 주소, 요약과 검색, 노트 전환 실패, 움직임 멈추기, 인쇄, WebGL2나 JavaScript가 없는 환경, 폭 320px 화면을 확인합니다.
+`browser_site.mjs`는 사이트를 임시 폴더에 빌드하고 실제 브라우저로 엽니다. 홈의 장면과 선택지, 메뉴와 예전 주소, 요약과 검색, 노트 전환 실패, 움직임 멈추기, 인쇄, WebGL2나 JavaScript가 없는 환경, 낮은 휴대폰 화면과 폭 320px 화면을 확인합니다.
 
-2026년 12월 31일 프로덕션 빌드를 로컬 서버에서 Chromium 159로 처음 열었을 때 홈은 요청 10회에 약 239KB를 받았습니다. HTML·CSS·JavaScript는 gzip으로 압축한 크기이며 글꼴을 포함합니다. 홈에는 이미지 파일이 없습니다. [측정값과 미검증 범위](docs/design.md#2026-12-31)를 함께 확인하세요.
+2026년 12월 31일 프로덕션 빌드를 로컬 서버에서 Chromium 159로 처음 열었을 때 홈은 요청 10회에 약 240KB를 받았습니다. HTML·CSS·JavaScript는 gzip으로 압축한 크기이며 글꼴을 포함합니다. 홈에는 이미지 파일이 없습니다. [측정값과 미검증 범위](docs/design.md#2026-12-31)를 함께 확인하세요.
 
 ## 글 작성과 미리보기
 

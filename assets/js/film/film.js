@@ -26,6 +26,9 @@ export function blend(a, b, t) {
   return out;
 }
 
+// The same line at which film.css moves the words below the picture.
+const upright = matchMedia('(max-aspect-ratio: 1/1)');
+
 // Points in use, sub-points per point, pixel ratio. The first is for machines
 // that draw without a graphics card. Phones get finer pixels for the same tier:
 // their screens are small but dense.
@@ -62,7 +65,7 @@ export class Film {
     this.time = 0; this.phase = 1.2; this.born = 0; this.last = 0;
     this.pointer = { x: .5, y: .5, sx: .5, sy: .5, press: 0, moved: 0, at: [0, 0, 0], drag: [0, 0, 0] };
     this.shocks = []; this.ripples = [];
-    this.scene = { film: this, stage: this.stage, rig: this.stage.rig, time: 0, choice: {} };
+    this.scene = { film: this, stage: this.stage, rig: this.stage.rig, time: 0, wide: 1, choice: {} };
     this.running = false;
     this.tick = this.tick.bind(this);
   }
@@ -124,12 +127,12 @@ export class Film {
     const cap = Math.sqrt(3.2e6 / (w * h)), fine = w * h < 5e5 ? 1.4 : 1;
     this.stage.resize(w, h, Math.min(devicePixelRatio || 1, ratio * fine, cap));
     this.scene.aspect = this.stage.aspect = w / h;
-    this.scene.portrait = smooth(1.2, .72, w / h);
+    this.scene.portrait = upright.matches ? 1 : 0;
     this.scene.width = w; this.scene.height = h;
   }
 
   // Distance at which `half` world units fill half the frame's width.
-  distance(half, fov) { return half / (Math.tan(fov * RAD / 2) * this.scene.aspect); }
+  distance(half, fov) { return half / (Math.tan(fov * RAD / 2) * this.scene.aspect * this.scene.wide); }
 
   look(head) {
     const last = this.shots.length - 1, i = clamp(Math.floor(head), 0, last), part = clamp(head - i);

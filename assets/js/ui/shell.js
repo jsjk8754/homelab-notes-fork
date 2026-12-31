@@ -38,10 +38,13 @@ export function setupBrief() {
   sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); });
 }
 
-// A title gathers while its act rolls in and lets go while it rolls out.
-const passing = act => (_, height) => {
+// A title gathers while its act rolls in and lets go while it rolls out, or
+// where it passes under the picture (`tuck` in film/boot.js marks that).
+const passing = (title, act = title.closest('.act'), copy = title.closest('.copy')) => (box, height) => {
   const { top, bottom } = act.getBoundingClientRect();
-  return top > 0 ? [smooth(.6, .04, top / height), .7] : [smooth(.42, .95, bottom / height), -.7];
+  if (top > 0) return [smooth(.6, .04, top / height), .7];
+  const clear = copy?.matches('.is-under') ? box.top - parseFloat(getComputedStyle(copy).getPropertyValue('--shelf')) : height;
+  return [Math.min(smooth(.42, .95, bottom / height), smooth(-40, 20, clear)), -.7];
 };
 
 // Titles below the fold wait, unseen, until they are scrolled to.
@@ -58,7 +61,7 @@ export function gatherWords(scope = document, { arriving = false, resuming = fal
   if (!light) return;
   const home = scope.querySelector('[data-acts]');
   if (home) {
-    for (const el of home.querySelectorAll('.copy h2, .plunge')) light.follow(el, passing(el.closest('.act')));
+    for (const el of home.querySelectorAll('.copy h2, .plunge')) light.follow(el, passing(el));
     if (!resuming) light.gather(home.querySelector('.lead'), { seconds: 1.7, delay: .35 });
     return;
   }

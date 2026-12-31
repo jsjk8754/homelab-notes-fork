@@ -123,7 +123,7 @@
   .archive { padding: 0 var(--gutter); }
   .archive-heading { display: grid; align-content: end; min-height: 48svh; padding: 130px 0 30px; max-width: 46rem; }
   .archive-heading h1 { font-size: clamp(50px, 8.4vw, 128px); line-height: 1.05; letter-spacing: -.045em; }
-  .archive-heading > :is(p, .prose) { margin-top: 18px; color: var(--soft); font-size: 18px; }
+  .archive-heading > :is(p, .prose) { max-width: 38vw; margin-top: 18px; color: var(--soft); font-size: 18px; }
   .record { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); align-items: center; gap: 0 5vw; min-height: 76svh; border-top: 1px solid var(--line); }
   .record-window { grid-area: 1 / 2; align-self: stretch; }
   .record-copy { grid-area: 1 / 1; padding: 50px 0; }
@@ -183,6 +183,7 @@
     .record-window { grid-area: 1 / 1; }
     .record-copy { grid-area: 2 / 1; padding: 0; }
     .archive-heading { min-height: 34svh; padding-top: 110px; }
+    .archive-heading > :is(p, .prose) { max-width: none; }
     .topics .cover-window { height: 40svh; margin: 0; position: relative; }
     .topics .archive-heading, .topic-list { max-width: none; }
     .topics .archive-heading { min-height: 0; padding-top: 0; }

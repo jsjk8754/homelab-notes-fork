@@ -25,14 +25,15 @@
     .print-address { display: block; margin-top: 9mm; padding-top: 3mm; border-top: 1px solid var(--line); font-size: 9pt; color: var(--faint); }
 
     .acts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 8mm; }
-    .act { grid-column: 1 / -1; height: auto; break-inside: avoid; }
+    .act { display: block; grid-column: 1 / -1; break-inside: avoid; }
+    .act::before { content: none; }
     .act-note { grid-column: span 2; }
     .stage, .act-surface .stage { position: static; display: block; height: auto; min-height: 0; padding: 0 0 9mm; overflow: visible; }
     .wordmark, .figure { display: block !important; position: static; width: auto; padding: 0; background: none; color: var(--blue) !important; }
     .wordmark { margin-bottom: 7mm; font-size: 78pt; }
     .opening, .copy-high { margin: 0; }
     .lead { margin-bottom: 2mm; font-size: 24pt; }
-    .copy, .act-dawn .copy { max-width: none; }
+    .copy, .act-dawn .copy { max-width: none; margin: 0; padding: 0; background: none; mask: none; }
     .copy h2, .act-dawn .copy h2 { max-width: none; margin-bottom: 3mm; font-size: 19pt; }
     .cases, .switch { margin: 4mm 0 0; }
     .cases legend { padding-bottom: 2mm; font-size: 0; }

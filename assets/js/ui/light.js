@@ -69,7 +69,7 @@ export class Light {
     canvas.setAttribute('aria-hidden', 'true');
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true });
     if (!gl) throw new Error('WebGL2 is unavailable');
-    Object.assign(this, { canvas, gl, words: new Map(), head: 0, busy: 0, time: 0, random: randomizer(5), tick: this.tick.bind(this) });
+    Object.assign(this, { canvas, gl, words: new Map(), head: 0, busy: 0, time: 0, page: 1, random: randomizer(5), tick: this.tick.bind(this) });
     this.dust = program(gl, dustVertex, fragment);
     this.spray = program(gl, sparkVertex, fragment);
     ready(this.dust, this.spray);
@@ -201,6 +201,9 @@ export class Light {
     gl.clear(gl.COLOR_BUFFER_BIT);
     let alive = time < this.busy;
     if (this.words.size) use(this.dust, shared);
+    // An open dialog covers the page, and with it the words that gather there.
+    const sheet = document.querySelector('dialog[open]');
+    this.page = clamp(this.page + dt * (sheet ? -6 : 3));
     for (const word of [...this.words.values()]) {
       const { el } = word;
       if (!el.isConnected) { this.drop(el); continue; }
@@ -216,7 +219,7 @@ export class Light {
       alive = true;
       if (!word.grains || Math.abs(word.grains.width - box.width) > 1 || Math.abs(word.grains.height - box.height) > 1) word.grains = this.trace(word, box);
       if (!word.grains?.count) continue;
-      set(this.dust, { uFrom: [box.x, box.y], uForm: [box.width, formed, side, (1 - smooth(.9, 1, formed)) * .82] });
+      set(this.dust, { uFrom: [box.x, box.y], uForm: [box.width, formed, side, (1 - smooth(.9, 1, formed)) * .82 * (sheet?.contains(el) ? 1 : this.page)] });
       gl.bindVertexArray(word.grains.vao);
       gl.drawArrays(gl.POINTS, 0, word.grains.count);
     }

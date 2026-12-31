@@ -59,6 +59,11 @@ describe('site', { concurrency: 3 }, () => {
     await cases.first().focus();
     for (let i = 1; i < await cases.count(); i++) await page.keyboard.press('ArrowDown');
     assert.equal(await cases.last().isChecked(), true);
+    // Only a field for text keeps the slash to itself. The dialog then covers a
+    // title that was still gathering behind it.
+    await page.evaluate(() => scrollBy({ top: document.getElementById('release').getBoundingClientRect().top - 120, behavior: 'instant' }));
+    await page.keyboard.press('/');
+    await page.waitForFunction(() => document.getElementById('search-dialog').open && globalThis.alcedo.light.page === 0);
   }));
 
   test('the menu reaches every section and the film starts again there', () => visit(DESKTOP, async page => {

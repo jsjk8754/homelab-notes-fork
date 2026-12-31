@@ -211,7 +211,7 @@ export function setupSearch() {
     });
     document.addEventListener('keydown',event => {
       if (event.defaultPrevented || event.isComposing) return;
-      const editing = event.target.isContentEditable || event.target.closest('input, textarea, select');
+      const editing = event.target.isContentEditable || event.target.closest('input:not([type="radio"]), textarea, select');
       if (((event.code === 'KeyK' || event.key.toLowerCase() === 'k') && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !editing && !event.metaKey && !event.ctrlKey && !event.altKey)) {
         event.preventDefault(); openSearch();
       }

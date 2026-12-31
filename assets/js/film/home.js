@@ -101,9 +101,10 @@ const dive = {
 };
 
 /* 4 ─ 223 files ─────────────────────────────────────────────────────────── */
-const COLS = 13, ROWS = 18, ODD = 114;
+// The files stand in lines like a text, so one too many ends the last line.
+const COLS = 13, ROWS = 18, ODD = 84;
 const herd = (random => Array.from({ length: FILES + 1 }, (_, k) => ({
-  col: Math.floor(k / ROWS), row: k % ROWS, a: random() * TAU, r: 9 + random() * 10, y: (random() - .5) * 17, pace: .32 + random() * .2, size: 1 + random() * .2, phase: random() * TAU,
+  col: k % COLS, row: Math.floor(k / COLS), a: random() * TAU, r: 9 + random() * 10, y: (random() - .5) * 17, pace: .32 + random() * .2, size: 1 + random() * .2, phase: random() * TAU,
 })))(randomizer(11));
 const slot = f => [(f.col - (COLS - 1) / 2 + (f.row % 2 ? .25 : -.25)) * 3, ((ROWS - 1) / 2 - f.row) * 1.72, Math.cos((f.col - 6) * .18) * 5 - 5];
 export const VERDICTS = ['match', 'missing', 'extra', 'changed', 'wrong-commit'];
@@ -128,9 +129,10 @@ export const restore = {
     const sweep = s.film.reduced ? 1 : clamp((age - .35) / 1.5), sheetX = wrong ? -22 : lerp(-22, 22, smoother(0, 1, sweep));
     bone(s.rig, SHEET, [sheetX, DEPTH.restore, 1.5], 1, undefined, order * (wrong ? .5 : 1 - smooth(.86, 1, sweep)));
     const odd = verdict === 'extra' ? FILES : ODD, target = slot(herd[odd]), seen = !wrong && verdict !== 'match' && sheetX > target[0];
-    s.alarm = lerp(s.alarm ?? 0, seen ? 1 : 0, 1 - Math.exp(-dt * 7));
-    s.stray = lerp(s.stray ?? 0, wrong ? 1 : 0, 1 - Math.exp(-dt * 3));
-    s.hunt = lerp(s.hunt ?? 0, seen ? 1 : 0, 1 - Math.exp(-dt * 2.4));
+    const pace = rate => (s.film.reduced ? 1 : 1 - Math.exp(-dt * rate)); // a still shows the end of it
+    s.alarm = lerp(s.alarm ?? 0, seen ? 1 : 0, pace(7));
+    s.stray = lerp(s.stray ?? 0, wrong ? 1 : 0, pace(3));
+    s.hunt = lerp(s.hunt ?? 0, seen ? 1 : 0, pace(2.4));
     if (verdict !== 'match' && !wrong) s.found = [target[0], DEPTH.restore + target[1], target[2]];
     herd.forEach((f, k) => {
       const a = f.a + t * f.pace, ball = [Math.cos(a) * f.r, f.y + wave(t + f.phase, .8, .6), Math.sin(a) * f.r * .8], grid = slot(f);
@@ -140,7 +142,7 @@ export const restore = {
       const heading = normalize([lerp(round[0], turn, late) + 1e-3, 0, lerp(round[2], Math.sin(s.stray * Math.PI) * .9, late)]);
       const passed = clamp(1 - Math.abs(sheetX - grid[0]) / 5) * (sheetX > grid[0] ? 1 : .25) * late, spare = k === FILES;
       let size = f.size * lerp(1.6, .94, late), gain = lerp(2, 3.9, late) + passed * 5, ember = 0;
-      if (spare) { size *= verdict === 'extra' ? 1 : .001; gain = 1; ember = verdict === 'extra' ? s.alarm : 0; }
+      if (spare) { const here = verdict === 'extra'; size *= here ? 1 : .001; gain = here ? 1 : 0; ember = here ? s.alarm : 0; }
       if (k === ODD && verdict === 'missing') { const left = 1 - smooth(0, .3, age); size *= Math.max(.001, left); gain *= left; }
       if (k === ODD && verdict === 'changed') { ember = s.alarm; gain += s.alarm * 1.2; }
       gain *= lerp(1, .42, s.stray * late) * lerp(1, .6, s.alarm * (k === odd ? 0 : 1));

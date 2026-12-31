@@ -80,6 +80,7 @@ export function gatherWords(scope = document, { arriving = false, resuming = fal
 function kindle() {
   if (light || motion.matches || matchMedia('(forced-colors: active)').matches || !window.WebGL2RenderingContext) return;
   try { light = new Light(finest); } catch { return; }
+  if (globalThis.alcedo) globalThis.alcedo.light = light; // for tests that set it up first
   root.classList.add('dust-on');
 }
 function quench() {

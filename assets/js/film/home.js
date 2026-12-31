@@ -32,7 +32,7 @@ const surface = {
     return shot(night, {
       eye: [h * 3, lerp(4.6, 7, P) - h * 3.6, d], at: [h * 2, lerp(5.6, 11.2, P) - h * 4, 0], fov, shift: [.27 * low, -.16 * low],
       bird: {
-        ...still().bird, p: [lerp(10.6, 11.4 - gap * 6.4, P) + wave(t, .7, .5), lerp(11.9, 9.6 + gap * 10.4, P) + wave(t, 1.1, .4), 4], scale: lerp(.70, .1 + 1.2 * gap, P),
+        ...still().bird, p: [lerp(10.6, 11.4 - gap * 6.4, P) + wave(t, .7, .5), lerp(11.9, 9.6 + gap * 9.4, P) + wave(t, 1.1, .4), 4], scale: lerp(.70, .1 + 1.1 * gap, P),
         yaw: 208 * RAD, pitch: (-22 + wave(t, .9, 2)) * RAD, roll: wave(t, .8, 3) * RAD, look: watch, lift: 36 * RAD, beat: .34, fan: .6 + wave(t, .6, .1), tail: -.06,
       },
       focus: d - 3, aperture: 6, glow: lerp(1, .5, P), horizon: [.0030, lerp(.0100, .0075, P), lerp(.0200, .0135, P)],

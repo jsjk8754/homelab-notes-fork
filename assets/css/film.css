@@ -1,6 +1,8 @@
 /* The home film. Each act is a tall section; its stage stays while it plays. */
 @layer film {
   .act { position: relative; height: calc(var(--long, 2) * 100svh); }
+  /* An address opens an act at its first line, not a header's height above it. */
+  .act, .act > span { scroll-margin-top: -96px; }
   .stage { position: sticky; top: 0; height: 100svh; min-height: 560px; display: grid; align-items: center; padding: 96px var(--gutter) 60px; overflow: clip; }
   .stage::before { content: ''; position: absolute; z-index: -1; inset: 0 34% 0 0; background: linear-gradient(90deg, rgb(2 6 12 / .74), rgb(2 6 12 / .5) 46%, transparent); mask: linear-gradient(transparent, #000 30%, #000 74%, transparent); }
   .copy { max-width: 29.5rem; }

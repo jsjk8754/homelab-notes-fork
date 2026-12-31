@@ -75,6 +75,19 @@ describe('site', { concurrency: 3 }, () => {
     await page.goto(base + '#reading');
     await film(page);
     assert.equal(await act(page), 'restore');
+    assert.equal(await page.locator('#restore').evaluate(e => Math.abs(e.getBoundingClientRect().top) <= 1), true);
+    // The controls answer at once, before anyone has scrolled.
+    const chosen = () => page.evaluate(() => { const { restore, release } = globalThis.alcedo.film.scene.choice; return [restore, release]; });
+    const frames = () => page.evaluate(() => new Promise(done => { const { film } = globalThis.alcedo, until = film.time + .3; (function look() { film.time > until ? done() : requestAnimationFrame(look); })(); }));
+    await page.locator('fieldset[data-choice="restore"] label').nth(2).click();
+    await frames();
+    assert.deepEqual(await chosen(), [2, undefined]);
+    await page.goto('about:blank');
+    await page.goto(base + '#release');
+    await film(page);
+    await page.locator('fieldset[data-choice="release"] label').first().click();
+    await frames();
+    assert.deepEqual(await chosen(), [undefined, false]);
     await page.goto(base + 'tour/#lab');
     await page.waitForURL(url => url.pathname === '/homelab-notes/');
   }));

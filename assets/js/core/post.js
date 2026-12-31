@@ -12,6 +12,8 @@ precision highp float;
 in vec2 uv;
 out vec4 color;
 uniform sampler2D uSource;
+// Anything that is not a plain number stops here instead of spreading.
+vec3 sound(vec3 c) { return dot(c, vec3(1.0)) < 2e5 ? c : vec3(0.0); }
 `;
 
 // Thirteen taps down, nine taps up. Weighting the first step by luminance
@@ -19,7 +21,7 @@ uniform sampler2D uSource;
 const down = head + /* glsl */`
 uniform vec2 uTexel;
 uniform float uFirst;
-vec3 s(float x, float y) { return textureLod(uSource, uv + vec2(x, y) * uTexel, 0.0).rgb; }
+vec3 s(float x, float y) { return sound(textureLod(uSource, uv + vec2(x, y) * uTexel, 0.0).rgb); }
 float w(vec3 c) { return 1.0 / (1.0 + max(c.r, max(c.g, c.b)) * uFirst); }
 void main() {
   vec3 a = s(-2., -2.), b = s(0., -2.), c = s(2., -2.), d = s(-2., 0.), e = s(0., 0.), f = s(2., 0.);
@@ -80,7 +82,7 @@ vec3 air(vec3 d) {
   }
   float depth = max(uWaterline - uEye.y, 0.0);
   float look = d.y * .5 + .5;
-  vec3 c = mix(uDeep, uShallow, pow(look, 2.6) * exp(-depth * .012));
+  vec3 c = mix(uDeep, uShallow, pow(max(look, 0.0), 2.6) * exp(-depth * .012));
   // Shafts fan out from the bright patch where the light enters.
   vec3 s = normalize(vec3(uSun.x * .5, 1.0, uSun.z * .5));
   vec3 e = normalize(cross(s, vec3(0., 0., 1.))), f = cross(s, e);
@@ -95,7 +97,7 @@ void main() {
   vec3 d = normalize(uForward + uRight * p.x + uUp * p.y);
   // Slight colour fringing towards the corners, as in a fast lens.
   vec2 off = p * dot(p, p) * .0011;
-  vec3 c = vec3(textureLod(uSource, uv + off, 0.0).r, textureLod(uSource, uv, 0.0).g, textureLod(uSource, uv - off, 0.0).b);
+  vec3 c = sound(vec3(textureLod(uSource, uv + off, 0.0).r, textureLod(uSource, uv, 0.0).g, textureLod(uSource, uv - off, 0.0).b));
   c += textureLod(uBloom, uv, 0.0).rgb * uGrade.y;
   c += air(d);
   c *= uGrade.x;

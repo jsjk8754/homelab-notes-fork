@@ -41,7 +41,7 @@
 | Diphylleia | 한글 제목 | npm `@fontsource/diphylleia` 6.0.1 |
 | Instrument Serif Italic | `Alcedo`, 숫자, 주제 이름 | 저장소에 있던 `static/fonts/instrument-italic.ttf` |
 
-- `assets/fonts/`의 다섯 파일은 사이트에 실제로 나온 글자만 담은 WOFF2다. 화면은 이 파일을 먼저 받는다. `display-009.woff2`는 두 Diphylleia 원본에 없는 화살표(→)만 조각에서 옮긴 것이다.
+- `assets/fonts/`의 다섯 파일은 사이트에 실제로 나온 글자만 담은 WOFF2다. 화면은 이 파일을 먼저 받는다. `display-009.woff2`는 두 Diphylleia 원본에 없는 화살표(→)만 조각에서 옮긴 것이다. `script.woff2`는 기울임 글꼴이지만 `type.css`에 보통 글꼴로도 등록한다. WebKit은 보통 글꼴을 요청하면 기울임 글꼴을 쓰지 않아, 배경의 글자가 다른 글꼴로 그려지기 때문이다.
 - `static/fonts/pretendard/`와 `static/fonts/diphylleia/`의 조각 185개는 위 패키지의 파일을 번호 이름으로 옮긴 것이다. 새 글에만 나오는 글자는 `assets/css/shards.css`가 이 조각에서 불러온다. 글꼴 파일을 다시 만들지 않아도 글은 올바르게 보인다.
 
 ### 글자 목록 갱신

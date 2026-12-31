@@ -78,7 +78,7 @@ def characters(site):
     return ({ch for ch in text if ch.isprintable()}, {ch for ch in display if ch.isprintable()})
 
 
-def face(font, name, family, wanted, weight="400", style="normal"):
+def face(font, name, family, wanted, weight="400", styles=("normal",)):
     codes = sorted(set(map(ord, wanted)) & set(font.getBestCmap()))
     options = subset.Options()
     options.hinting = False
@@ -93,7 +93,7 @@ def face(font, name, family, wanted, weight="400", style="normal"):
     output.parent.mkdir(exist_ok=True)
     font.save(output)
     print(f"{output.name}  {len(codes)} characters  {output.stat().st_size} bytes")
-    return """@font-face {
+    return "".join("""@font-face {
   font-family: '%s';
   font-style: %s;
   font-weight: %s;
@@ -101,7 +101,7 @@ def face(font, name, family, wanted, weight="400", style="normal"):
   src: url("{{ (resources.Get "fonts/%s.woff2" | fingerprint).RelPermalink }}") format('woff2');
   unicode-range: %s;
 }
-""" % (family, style, weight, name, ",".join(f"U+{code:X}" for code in codes))
+""" % (family, style, weight, name, ",".join(f"U+{code:X}" for code in codes)) for style in styles)
 
 
 def main():
@@ -127,7 +127,9 @@ def main():
         found = rest & set(map(chr, font.getBestCmap()))
         if found:
             css += face(font, f"display-{path.stem}", "Alcedo Display", found)
-    css += face(script, "script", "Alcedo Script", ASCII | set("·×’“”"), style="italic")
+    # WebKit never answers a request for upright letters with an italic face. The
+    # film draws its words from a list of fonts, so the same file serves as both.
+    css += face(script, "script", "Alcedo Script", ASCII | set("·×’“”"), styles=("italic", "normal"))
     (ASSETS / "css/type.css").write_text(css, encoding="utf-8")
 
 

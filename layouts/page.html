@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{ $hasTOC := strings.Contains .TableOfContents "<li>" }}
+{{ $hasResults := strings.Contains .TableOfContents "#results" }}
 {{ $figure := .Params.figure | default (printf "%02d" (partial "record-number.html" .)) }}
 <article class="page article{{ if $hasTOC }} has-toc{{ end }}">
   <header class="cover">
@@ -9,7 +10,7 @@
       {{ with .Params.figureLabel }}<p class="figure-label">{{ . }}</p>{{ end }}
       <h1 style="view-transition-name:{{ partial "transition-name.html" . }}">{{ .Title }}</h1>
       {{ with .Params.summary }}<p class="article-summary">{{ . }}</p>{{ end }}
-      {{ with .Params.result }}<p class="outcome">{{ . }} <a href="#results">검증 결과</a></p>{{ end }}
+      {{ with .Params.result }}<p class="outcome">{{ . }}{{ if $hasResults }} <a href="#results">검증 결과</a>{{ end }}</p>{{ end }}
       <p class="article-meta">
         {{ with .Params.role }}<span>{{ . }}</span>{{ end }}
         {{ with .Params.period }}<span>{{ . }}</span>{{ else }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}

@@ -26,7 +26,7 @@ void main() {
   gl_Position = place(p);
   gl_PointSize = mix(1.5 + 2.6 * grain.w * grain.w, 1.75, k) * uRatio;
   vec3 far = grain.z > .84 ? vec3(1.0, .46, .16) : mix(vec3(.10, .42, 1.0), vec3(.25, .82, 1.0), grain.w);
-  float land = exp(-pow((k - .93) * 16.0, 2.0));
+  float near = (k - .93) * 16.0, land = exp(-near * near);
   vec3 c = mix(far, vec3(.92, .96, .97), smoothstep(.80, 1.0, k));
   float shown = smoothstep(0.0, .35, k) * mix(.85, 1.0, k);
   vColor = vec4(c * shown * uForm.w + vec3(.35, .75, 1.0) * land * .55 * uForm.w, 1.0);

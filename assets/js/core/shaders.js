@@ -132,7 +132,7 @@ Point place(vec4 a, vec3 n, vec3 t, float flex, vec3 rnd) {
     // A fish: the body wave grows towards the tail.
     vec4 m = rig(id, 0), q = rig(id, 1), s = rig(id, 2), c = rig(id, 3);
     vec3 l = a.xyz;
-    float tail = smoothstep(.55, -1.25, l.x);
+    float tail = 1.0 - smoothstep(-1.25, .55, l.x);
     float phase = s.x - l.x * 2.4;
     l.z += sin(phase) * tail * tail * s.y;
     vec3 ln = normalize(n + vec3(-cos(phase) * tail * s.y * 1.6, 0.0, 0.0));
@@ -180,7 +180,7 @@ Point place(vec4 a, vec3 n, vec3 t, float flex, vec3 rnd) {
     o.t = normalize(d + 1e-4);
     o.n = normalize(uEye - o.p);
     float dash = look.w > 0.0 ? smoothstep(.35, .5, abs(fract(s * look.w) - .5) * 2.0) : 1.0;
-    o.gain = look.z * dash * smoothstep(0.0, .04, s) * smoothstep(1.0, .96, s);
+    o.gain = look.z * dash * smoothstep(0.0, .04, s) * (1.0 - smoothstep(.96, 1.0, s));
   } else if (kind == 8) {
     // The crown of a dive: a ballistic sheet that opens and falls back.
     float u = clamp(uSplash.x * 1.35 - a.z * .35, 0.0, 1.0);
@@ -188,7 +188,7 @@ Point place(vec4 a, vec3 n, vec3 t, float flex, vec3 rnd) {
     float angle = a.x * TAU, reach = .25 + a.y;
     float radius = uSplash.z * (.35 + 1.9 * u * reach);
     float crown = 1.0 + .32 * sin(angle * 9.0 + a.z * 5.0) + .2 * sin(angle * 23.0);
-    o.p = vec3(cos(angle) * radius, uSplash.y * rise * pow(a.y, .7) * crown, sin(angle) * radius);
+    o.p = vec3(cos(angle) * radius, uSplash.y * rise * pow(max(a.y, 0.0), .7) * crown, sin(angle) * radius);
     o.p += flow(o.p * .35 + a.z * 4.0, uTime * .5) * u * 1.1;
     o.n = normalize(vec3(cos(angle), .6, sin(angle)));
     o.t = normalize(vec3(cos(angle) * .5, 1.0 - 2.0 * u, sin(angle) * .5));
@@ -272,6 +272,8 @@ void main() {
   v = (v - rate * temp) * decay;
   p = goal + (change + temp) * decay;
   heat = min(heat, 1.6);
+  // A comparison with something that is not a number fails, so this mends it.
+  if (!(dot(p - goal, p - goal) + heat < 1e8)) { p = goal; v = vec3(0.0); heat = 0.0; }
 
   // Light. Feathers scatter along the barb, so highlights run like hair.
   vec3 view = normalize(uEye - p);
@@ -279,7 +281,9 @@ void main() {
   float closed = finish.z;
   // Backs of closed bodies stay dark. Vanes glow from both sides.
   float front = mix(1.0, smoothstep(-.05, .3, facing), step(.75, closed));
-  float mu = abs(facing);
+  // Rounding can take this past one, and no driver has to know the power of a
+  // negative number.
+  float mu = min(abs(facing), 1.0);
   vec3 h = normalize(view + uKey);
   float th = dot(t, h);
   float strand = pow(max(1.0 - th * th, 0.0), 26.0);
@@ -313,6 +317,8 @@ void main() {
   light *= energy * (.72 + .56 * rnd2.y);
   float twinkle = 1.0 + .22 * sin(uTime * (1.4 + 3.0 * rnd.y) + rnd.z * TAU);
   light *= twinkle;
+  // One broken point would grow into a black square in the bloom.
+  if (!(dot(light, vec3(1.0)) < 6e4)) light = vec3(0.0);
 
   oPosition = vec4(p, finish.x * .2 * (.72 + .6 * rnd.z) * (1.0 + heat * .5));
   oVelocity = vec4(v, heat);

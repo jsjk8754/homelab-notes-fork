@@ -12,17 +12,27 @@ export const shot = (...parts) => Object.assign(still(), ...parts);
 const bone = (rig, row, p, scale, q = [0, 0, 0, 1], gain = 1) => { rig.set([...p, scale, ...q, gain, 0, 0, 0], row * 16); };
 const wave = (t, speed, by = 1) => Math.sin(t * speed) * by;
 
+// The height that the words of an act leave free, in pixels. In an upright
+// window the picture is fitted into it.
+const above = (s, id) => s.room?.[id]?.above ?? s.height * .5;
+const below = (s, id) => s.height - (s.room?.[id]?.below ?? s.height * .4);
+// Halfway up that room, or on the shelf that film.css keeps for the picture.
+const aloft = (s, id) => 1 - Math.max(.4, above(s, id) / s.height);
+
 /* 1 ─ The name on the water ─────────────────────────────────────────────── */
 const surface = {
   layout: 'surface',
   options: film => ({ word: film.word }),
   view(h, s) {
-    const P = s.portrait, t = s.time, fov = lerp(34, 40, P), d = Math.max(46, s.film.distance(20.8, fov)) - h * 5;
+    // In a low window the name steps aside for the first sentence. In an
+    // upright one the bird fits itself between the two.
+    const P = s.portrait, t = s.time, low = smooth(760, 380, s.height) * (1 - P), gap = clamp((below(s, 'surface') - s.height / 2) / s.width / .55, .5, 1);
+    const fov = lerp(34, 40, P), d = Math.max(46, s.film.distance(20.8, fov)) * (1 + low * .3) - h * 5;
     const watch = [(s.film.pointer.sx - .5) * .9 - .1, (.5 - s.film.pointer.sy) * .6];
     return shot(night, {
-      eye: [h * 3, lerp(4.6, 7, P) - h * 3.6, d], at: [h * 2, lerp(5.6, 11.2, P) - h * 4, 0], fov,
+      eye: [h * 3, lerp(4.6, 7, P) - h * 3.6, d], at: [h * 2, lerp(5.6, 11.2, P) - h * 4, 0], fov, shift: [.27 * low, -.16 * low],
       bird: {
-        ...still().bird, p: [lerp(10.6, 5, P) + wave(t, .7, .5), lerp(11.9, 20, P) + wave(t, 1.1, .4), 4], scale: lerp(.70, 1.3, P),
+        ...still().bird, p: [lerp(10.6, 11.4 - gap * 6.4, P) + wave(t, .7, .5), lerp(11.9, 9.6 + gap * 10.4, P) + wave(t, 1.1, .4), 4], scale: lerp(.70, .1 + 1.2 * gap, P),
         yaw: 208 * RAD, pitch: (-22 + wave(t, .9, 2)) * RAD, roll: wave(t, .8, 3) * RAD, look: watch, lift: 36 * RAD, beat: .34, fan: .6 + wave(t, .6, .1), tail: -.06,
       },
       focus: d - 3, aperture: 6, glow: lerp(1, .5, P), horizon: [.0030, lerp(.0100, .0075, P), lerp(.0200, .0135, P)],
@@ -52,9 +62,10 @@ function lure(s, h) {
 const refraction = {
   layout: 'refraction',
   view(h, s) {
-    const P = s.portrait, t = s.time, fov = 36, d = Math.max(47, s.film.distance(lerp(15, 20, P), fov));
+    const P = s.portrait, t = s.time, fov = 36, free = below(s, 'refraction') - 40, wide = free / s.width, d = Math.max(47, s.film.distance(lerp(15, 21.6 / clamp(wide / .8, .65, 1), P), fov));
+    const middle = s.height - 40 - free + Math.min(free / 2, s.width * .52) + s.width * .1;
     return shot(night, {
-      eye: [0, 1.1, d], at: [0, .5, 0], fov, shift: [lerp(.04, 0, P), lerp(-.07, -.26, P)],
+      eye: [0, 1.1, d], at: [0, .5, 0], fov, shift: [lerp(.04, 0, P), lerp(-.07, 1 - 2 * middle / s.height, P)],
       bird: { ...still().bird, p: [PERCH[0] + 3.5, PERCH[1] + 1.36 + wave(t, 1.3, .1), -1.1], scale: .86, yaw: 180 * RAD, pitch: -16 * RAD, look: [0, -26 * RAD], lift: 40 * RAD, beat: .42, fan: .7, sweep: .1 },
       horizon: [.0045, .016, .03], deep: [.0008, .008, .014], shallow: [.014, .10, .13], shafts: .8, waterline: 0, glow: 1.1,
       mirror: [0, 0, 0], focus: d, aperture: 3, swell: [.13, .5, .9, 46], exposure: 1.35,
@@ -100,11 +111,11 @@ export const restore = {
   layout: 'restore',
   view(h, s) {
     const P = s.portrait, t = s.time, found = s.found || [0, DEPTH.restore, 0], hunt = s.hunt ?? 0;
-    const fov = 36, d = Math.max(lerp(70, 65, smooth(.1, .4, h)), s.film.distance(lerp(34, 28, P), fov));
+    const fov = 36, d = Math.max(lerp(74, 68.5, smooth(.1, .4, h)), s.film.distance(lerp(36, 28 / clamp((1 - aloft(s, 'restore')) * s.height / s.width / .6, .7, 1), P), fov));
     const rest = [lerp(12, 8, P), DEPTH.restore + lerp(12.5, 9, P) + wave(t, .8, .6), 10], near = [found[0] + 6.4, found[1] + 1.6 + wave(t, 1.2, .2), 5];
     return shot(under, {
-      eye: [lerp(-12, -7, h) * (1 - P), DEPTH.restore + 3, d], at: [0, DEPTH.restore, 0], fov, shift: [lerp(.37, 0, P), lerp(-.02, .6, P)],
-      bird: { ...still().bird, p: rest.map((v, i) => lerp(v, near[i], hunt)), scale: lerp(.72, .56, hunt) * (1 + P * .7), yaw: (196 + wave(t, .5, 6)) * RAD, pitch: lerp(-14, -10, hunt) * RAD, look: [0, -.2], lift: 14 * RAD, beat: .42, fold: .34, sweep: .5, fan: .3 },
+      eye: [lerp(-12, -7, h) * (1 - P), DEPTH.restore + 3, d], at: [0, DEPTH.restore, 0], fov, shift: [lerp(.39, 0, P), lerp(-.02, aloft(s, 'restore'), P)],
+      bird: { ...still().bird, p: rest.map((v, i) => lerp(v, near[i], hunt)), scale: lerp(.72, .56, hunt) * (1 + P * .45), yaw: (196 + wave(t, .5, 6)) * RAD, pitch: lerp(-14, -10, hunt) * RAD, look: [0, -.2], lift: 14 * RAD, beat: .42, fold: .34, sweep: .5, fan: .3 },
       flap: 5, deep: [.0006, .006, .011], shallow: [.01, .075, .10], shafts: 1.2, focus: d, aperture: 3, current: [.2, .5, 0, 0], exposure: 1.35, gain: 1.1, turbulence: 20,
     });
   },
@@ -146,10 +157,10 @@ const berth = [[5.2, -7.2], [5.2, 7.2], [-5.2, -7.2], [-5.2, 7.2]]; // height, d
 export const release = {
   layout: 'release',
   view(h, s) {
-    const P = s.portrait, t = s.time, fov = 34, d = lerp(1, 1.85, P), swing = lerp(-.95, -.72, h) + wave(t, .16, .02);
+    const P = s.portrait, t = s.time, fov = 34, d = lerp(1, 2.1, P), swing = lerp(-.95, -.72, h) + wave(t, .16, .02);
     s.fine = lerp(s.fine ?? 0, s.strict ? 1 : 0, s.film.reduced ? 1 : .06);
     return shot(under, {
-      eye: [Math.sin(swing) * 60 * d, DEPTH.release + 10, Math.cos(swing) * 60 * d], at: [-1, DEPTH.release, 0], fov, shift: [lerp(.38, 0, P), lerp(0, .52, P)],
+      eye: [Math.sin(swing) * 60 * d, DEPTH.release + 10, Math.cos(swing) * 60 * d], at: [-1, DEPTH.release, 0], fov, shift: [lerp(.38, 0, P), lerp(0, aloft(s, 'release'), P)],
       bird: { ...still().bird, p: [0, DEPTH.release + 40, 0], scale: .6 }, deep: [.0006, .0035, .010], shallow: [.006, .035, .07], shafts: .7,
       net: [s.fine, 1.6, DEPTH.release, 1], focus: 60 * d, aperture: 3, current: [5, 0, 0, 0], exposure: 1.3, turbulence: 24,
     });
@@ -203,9 +214,9 @@ const note = k => ({
   layout: `note-${k}`, act: 'figure',
   options: film => ({ ink: film.figures[k] }),
   view(h, s) {
-    const P = s.portrait, t = s.time, fov = 34, d = Math.max(63, s.film.distance(lerp(30, 18.5, P), fov)), side = k % 2 ? 1 : -1;
+    const P = s.portrait, t = s.time, fov = 34, d = Math.max(70, s.film.distance(lerp(34, 18.5, P), fov)), side = k % 2 ? 1 : -1;
     return shot(under, {
-      eye: [side * lerp(10, 2, h) + wave(t, .2, .6), DEPTH.notes + 1.5, d], at: [0, DEPTH.notes, 0], fov, shift: [lerp(.37, 0, P), lerp(.02, .3, P)],
+      eye: [side * lerp(10, 2, h) + wave(t, .2, .6), DEPTH.notes + 1.5, d], at: [0, DEPTH.notes, 0], fov, shift: [lerp(.36, 0, P), lerp(.02, aloft(s, `note-${k}`), P)],
       bird: { ...still().bird, p: [0, DEPTH.notes + 40, 0], scale: .5 }, deep: [.0009, .0022, .0075], shallow: [.006, .02, .06], shafts: .35,
       focus: d, aperture: 5, current: [.4, .3, 0, 0], exposure: 1.2, turbulence: 20,
     });
@@ -238,9 +249,9 @@ const foam = {
 const dawn = {
   layout: 'dawn',
   view(h, s) {
-    const P = s.portrait, t = s.time, fov = 36, k = smoother(0, 1, h), d = Math.max(46, s.film.distance(16, fov));
+    const P = s.portrait, t = s.time, fov = 36, k = smoother(0, 1, h), size = lerp(1, clamp(above(s, 'contact') / s.width, .8, 1), P), d = Math.max(46, s.film.distance(16 / size, fov));
     return shot({
-      eye: [0, lerp(1.2, 5, k), d], at: [0, lerp(6, 9, k), 0], fov, shift: [lerp(.2, 0, P), lerp(0, .22, P)],
+      eye: [0, lerp(1.2, 5, k), d], at: [0, lerp(6, 9, k), 0], fov, shift: [lerp(.2, 0, P), lerp(0, .22 + (1 - size) * 1.2, P)],
       bird: { ...still().bird, p: [lerp(3, 5, k) + wave(t, .7, .4), lerp(4, 13.5, k) + wave(t, 1.1, .5), 2], scale: lerp(1.25, 1.1, P), yaw: 152 * RAD, pitch: lerp(38, 16, k) * RAD, roll: wave(t, .8, 3) * RAD, look: [(s.film.pointer.sx - .5) * .5, -.2], lift: 30 * RAD, beat: .62, fan: .9, tail: -.1 },
       flap: 8, sun: [.03, .05, -1], zenith: [.0026, .0058, .0210], horizon: [lerp(.088, .05, P), lerp(.0280, .017, P), lerp(.0150, .012, P)], haze: lerp(13, 20, P), deep: [.0008, .0022, .0070], glow: lerp(.75, .2, P), sheen: 1.1, gain: 1.15,
       splash: [lerp(.12, .8, k), 9, 3.4, 1], focus: d - 3, aperture: 6, swell: [.16, .5, 1, 34], exposure: 1.15, key: [-.5, .5, .5], rim: [-.6, .3, -.7],
@@ -253,6 +264,18 @@ const dawn = {
   },
 };
 
+// A window closer to a square keeps the breadth of a wide one and sees more sky
+// and water above and below, so the picture stays beside the words.
+const framed = act => ({
+  ...act,
+  view(h, s) {
+    s.wide = lerp(Math.max(1, 1.6 / s.aspect), 1, s.portrait);
+    const state = act.view(h, s);
+    if (s.wide > 1) state.fov = 2 * Math.atan(Math.tan(state.fov * RAD / 2) * s.wide) / RAD;
+    return state;
+  },
+});
+
 /** One shot per act, by the act's id. Every other act spells its own figure. */
 const SCENES = { surface, refraction, dive, restore, release, feather, foam, contact: dawn };
-export const homeShots = ids => { let k = 0; return ids.map(id => SCENES[id] || note(k++)); };
+export const homeShots = ids => { let k = 0; return ids.map(id => framed(SCENES[id] || note(k++))); };

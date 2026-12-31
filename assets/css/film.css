@@ -1,9 +1,14 @@
-/* The home film. Each act is a tall section; its stage stays while it plays. */
+/* A length that the script can read, too: see the upright layout below. */
+@property --shelf { syntax: '<length>'; inherits: true; initial-value: 0px; }
+/* The home film. Each act is a tall section; its stage stays while it plays.
+   Words that need more room than the window scroll to their last line first. */
 @layer film {
-  .act { position: relative; height: calc(var(--long, 2) * 100svh); }
+  .act { position: relative; display: flex; flex-direction: column; }
+  .act::before { content: ''; flex: none; height: calc((var(--long, 2) - 1) * 100svh); }
+  .act > span { position: absolute; top: 0; }
   /* An address opens an act at its first line, not a header's height above it. */
   .act, .act > span { scroll-margin-top: -96px; }
-  .stage { position: sticky; top: 0; height: 100svh; min-height: 560px; display: grid; align-items: center; padding: 96px var(--gutter) 60px; overflow: clip; }
+  .stage { position: sticky; bottom: 0; flex: none; min-height: 100svh; display: grid; align-items: center; padding: 96px var(--gutter) 60px; overflow: clip; }
   .stage::before { content: ''; position: absolute; z-index: -1; inset: 0 34% 0 0; background: linear-gradient(90deg, rgb(2 6 12 / .74), rgb(2 6 12 / .5) 46%, transparent); mask: linear-gradient(transparent, #000 30%, #000 74%, transparent); }
   .copy { max-width: 29.5rem; }
   .copy h2 { margin-bottom: 22px; font-size: clamp(31px, 3.7vw, 54px); }
@@ -75,7 +80,8 @@
   .act-dawn .copy h2 { font-size: clamp(34px, 4.6vw, 68px); max-width: 9.5em; }
   .act-dawn .copy { max-width: 40rem; }
   .act-dawn .contact .go { margin: 0; }
-  .colophon { position: absolute; inset: auto var(--gutter) 26px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 30px; color: var(--soft); font-size: 15px; }
+  .colophon { position: absolute; inset: auto var(--gutter) 26px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 30px; color: var(--soft); font-size: 15px; }
+  .colophon::before { content: ''; position: absolute; z-index: -1; inset: -56px calc(-1 * var(--gutter)) -26px; background: linear-gradient(transparent, rgb(2 5 11 / .86) 62%); }
   .colophon nav { display: flex; gap: 24px; }
   .colophon a { padding: 8px 0; text-decoration-color: transparent; }
 
@@ -103,14 +109,34 @@
   @keyframes surface { from { opacity: 0; transform: translateY(46px); } }
   @keyframes sink { to { opacity: 0; transform: translateY(-34px); } }
 
-  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-    .stage { align-items: end; padding: 84px var(--gutter) 34px; }
-    .stage::before, #feather .stage::before, #foam .stage::before { inset: 30% 0 0; background: linear-gradient(transparent, rgb(2 6 12 / .72) 34%, rgb(2 6 12 / .9)); mask: linear-gradient(#000 86%, transparent); }
+  /* Beside the picture the words keep to their own third of the window. */
+  @media (aspect-ratio > 1/1) {
+    .js:not(.no-film) .copy { max-width: min(29.5rem, 35vw); }
+    .js:not(.no-film) .act-dawn .copy { max-width: min(40rem, 44vw); }
+  }
+  @media (aspect-ratio > 1/1) and (max-height: 740px) {
+    .copy h2 { font-size: clamp(26px, 5.4vh, 40px); margin-bottom: 12px; }
+    .cases label { min-height: 38px; }
+    .stage { padding-top: 76px; padding-bottom: 28px; }
+    .act-dawn .stage { padding-bottom: 74px; }
+  }
+  @media (max-width: 760px), (max-height: 520px) { .depth, .descend { display: none; } }
+
+  /* In an upright window the picture keeps the upper part, down to the shelf,
+     and words that reach it pass underneath (`tuck` in boot.js). */
+  @media (max-aspect-ratio: 1/1) {
+    .acts { --shelf: calc(20lvh + 27vw); }
+    .stage { align-items: end; padding: 84px var(--gutter) 30px; }
+    .act:where(:not(.act-surface, .act-dive, #refraction)) .stage { padding-top: calc(var(--shelf) - 40px); }
+    .act:where(:not(.act-surface, .act-dive, #refraction)) .stage::before { content: none; }
     .copy { max-width: none; }
-    .copy h2 { margin-bottom: 12px; font-size: clamp(27px, 7.6vw, 44px); }
+    .copy:not(.copy-high) { margin: 0 calc(-1 * var(--gutter)) -30px; padding: 64px var(--gutter) 30px; background: linear-gradient(transparent, rgb(2 6 12 / .74) 92px, rgb(2 6 12 / .84) calc(100% - 130px), transparent); }
+    .copy.is-under { mask: linear-gradient(transparent calc(var(--cut) - 2px), #000 calc(var(--cut) + 34px)); }
+    .copy h2, .act-note h2 { margin-bottom: 12px; font-size: clamp(27px, 7.6vw, 44px); }
     .copy-high { align-self: start; margin-top: 0; }
     #refraction .stage::before { inset: 0 0 46%; background: linear-gradient(rgb(2 6 12 / .8), rgb(2 6 12 / .5) 60%, transparent); mask: linear-gradient(transparent, #000 24%); }
     .copy .go { margin-top: 12px; }
+    .copy .figure-label { margin-bottom: 14px; }
     .cases { margin-top: 14px; }
     .cases legend { padding-bottom: 8px; font-size: 15px; }
     .cases label { min-height: 40px; }
@@ -120,24 +146,24 @@
     .opening-actions { padding-bottom: 14px; }
     .act-dive .stage { align-items: end; justify-items: start; padding-bottom: 14vh; }
     .act-dive .stage::before { inset: 50% 0 0; background: linear-gradient(transparent, rgb(2 6 12 / .6)); }
-    .act-dawn .stage { padding-bottom: 120px; }
-    .depth { display: none; }
-    .stack > div { grid-template-columns: 8.2em 1fr; padding: 9px 0; font-size: 16px; }
-  }
-  @media (max-height: 740px) {
-    .copy h2 { font-size: clamp(26px, 5.4vh, 40px); margin-bottom: 12px; }
-    .cases label { min-height: 38px; }
-    .stage { padding-top: 76px; padding-bottom: 28px; }
+    .act-dawn .copy { max-width: none; padding-bottom: 88px; }
+    .act-dawn .copy h2 { font-size: clamp(29px, 8vw, 60px); }
+    .act-dawn .contact { gap: 4px 34px; margin-top: 20px; }
+    .act-dawn .cta { margin-bottom: 8px; }
+    .colophon p { display: none; }
+    .stack > div { grid-template-columns: 8.2em 1fr; padding: 7px 0; font-size: 16px; }
+    .readout { margin: 14px 44px 0 0; }
   }
 
   /* Without the film the page is an ordinary document. */
   :is(.no-film, :root:not(.js)) {
-    .act { height: auto; }
-    .stage { position: relative; height: auto; min-height: 0; padding-block: clamp(70px, 11vh, 130px); }
+    .act::before { content: none; }
+    .stage { position: relative; min-height: 0; padding-block: clamp(70px, 11vh, 130px); }
+    .act .copy { margin: 0; padding: 0; background: none; mask: none; }
     .act-surface .stage { min-height: 100svh; padding-block: 110px 60px; }
     .wordmark { top: 76%; }
     .act .copy > *, .act .plunge, .act .opening, .act .opening-actions { animation: none; }
-    .act-dawn .stage { padding-bottom: 150px; }
+    .act.act-dawn .stage { padding-bottom: 150px; }
     .film-only { display: none; }
   }
   /* Behind forced colours every line gets a solid ground, so nothing may overlap. */

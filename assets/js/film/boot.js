@@ -96,9 +96,28 @@ async function letter(film, home) {
 
 /* The home page ────────────────────────────────────────────────────────── */
 function openHome(canvas, builder, home) {
-  const acts = [...home.querySelectorAll('.act')];
-  let places = [];
-  const measure = () => { const top = scrollY; places = acts.map(act => { const box = act.getBoundingClientRect(); return { top: box.top + top, height: box.height }; }); };
+  const acts = [...home.querySelectorAll('.act')], copies = [...home.querySelectorAll('.copy:not(.copy-high)')], room = {};
+  let places = [], shelf = 0;
+  const measure = () => {
+    const top = scrollY;
+    places = acts.map(act => { const box = act.getBoundingClientRect(); return { top: box.top + top, height: box.height }; });
+    // What the words leave free above or below them, for the shots to settle in.
+    for (const act of acts) {
+      const stage = act.querySelector('.stage'), words = stage.querySelector('.opening, .copy, .plunge');
+      room[act.id] = { above: Math.min(stage.offsetHeight, document.documentElement.clientHeight) - words.offsetHeight, below: words.offsetTop + words.offsetHeight };
+    }
+    shelf = parseFloat(getComputedStyle(home).getPropertyValue('--shelf')) || 0;
+    tuck();
+  };
+  // In an upright window words that reach the picture pass underneath it.
+  const tuck = () => {
+    const boxes = copies.map(copy => copy.getBoundingClientRect());
+    for (const [i, { top, bottom }] of boxes.entries()) {
+      const under = top < shelf && bottom > 0;
+      copies[i].classList.toggle('is-under', under);
+      if (under) copies[i].style.setProperty('--cut', `${(shelf - top).toFixed(1)}px`);
+    }
+  };
   measure();
   // Scroll position to playhead: three quarters of a shot while its text stands
   // still, the last quarter while the next text comes up.
@@ -111,7 +130,9 @@ function openHome(canvas, builder, home) {
   };
   const film = new Film({ canvas, builder, shots: homeShots(acts.map(act => act.id)), read, reduced: motion.matches, onframe: frame });
   film.measure = measure;
+  film.scene.room = room;
   new ResizeObserver(measure).observe(home);
+  addEventListener('scroll', () => { if (shelf) tuck(); }, { passive: true });
 
   const { scene } = film, choice = scene.choice;
   const pick = (name, value) => { const input = home.querySelector(`input[name="${name}"][value="${value}"]`); if (input) input.checked = true; };
@@ -135,13 +156,13 @@ function openHome(canvas, builder, home) {
     const { hold, hand } = film, now = film.shots[film.index + (hand > .5 ? 1 : 0)].layout;
     if (now !== 'restore') choice.restore = undefined;
     if (now !== 'release') choice.release = undefined;
-    const labelled = now === 'refraction' && hold > .02 && hand < .3;
+    const labelled = now === 'refraction' && hold > .02 && hand < .3, top = labelled ? marks[0].parentElement.getBoundingClientRect().top : 0;
     for (const mark of marks) {
       mark.classList.toggle('is-shown', labelled);
       if (!labelled) continue;
       const [x, y] = film.stage.project(scene.marks[mark.dataset.mark]);
       const inset = Math.min(x, innerWidth - mark.offsetWidth - 14);
-      mark.style.transform = `translate(${inset.toFixed(1)}px, ${(y - 12).toFixed(1)}px)`;
+      mark.style.transform = `translate(${inset.toFixed(1)}px, ${(y - top - 12).toFixed(1)}px)`;
     }
     if (readout && now === 'foam' && (film.reduced || Math.abs(film.time - told) > .5)) {
       told = film.time;

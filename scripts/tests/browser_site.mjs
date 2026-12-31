@@ -261,6 +261,37 @@ describe('site', { concurrency: 3 }, () => {
     }
   }));
 
+  // A phone's browser keeps part of the screen for its own bars.
+  for (const [width, height] of [[360, 640], [844, 340]]) {
+    test(`every line of every act comes into sight at ${width} × ${height}`, () => visit({ ...PHONE, viewport: { width, height }, reducedMotion: 'reduce' }, async page => {
+      await page.goto(base);
+      await film(page);
+      const lost = await page.evaluate(async () => {
+        const lost = [], shelf = parseFloat(getComputedStyle(document.querySelector('.acts')).getPropertyValue('--shelf'));
+        for (const act of document.querySelectorAll('.act')) {
+          const unseen = new Set([...act.querySelectorAll('.lead, .plunge, .copy :is(h2, p, legend, label, li, dl > div, .go, .cta)')].filter(el => el.checkVisibility() && el.offsetHeight > 1));
+          const box = act.getBoundingClientRect(), from = box.top + scrollY;
+          for (let y = from; y < from + box.height - innerHeight + 80; y += 80) {
+            scrollTo({ top: Math.min(y, from + box.height - innerHeight), behavior: 'instant' });
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            for (const el of unseen) {
+              const { top, bottom } = el.getBoundingClientRect();
+              if (top >= (el.closest('.is-under') ? shelf : 0) && bottom <= innerHeight) unseen.delete(el);
+            }
+          }
+          lost.push(...[...unseen].map(el => `${act.id}: ${el.textContent.trim().slice(0, 24)}`));
+        }
+        return lost;
+      });
+      assert.deepEqual(lost, []);
+      // Only an upright window has the words pass under the picture.
+      await page.evaluate(() => { const { top, height } = document.getElementById('restore').getBoundingClientRect(); scrollTo({ top: top + scrollY + height - innerHeight, behavior: 'instant' }); });
+      const under = () => page.locator('#restore .copy').evaluate(copy => copy.matches('.is-under') && getComputedStyle(copy).maskImage !== 'none');
+      await page.waitForFunction(() => document.querySelector('#restore .go').getBoundingClientRect().bottom <= innerHeight);
+      assert.equal(await under(), height > width);
+    }));
+  }
+
   test('no page is wider than a 320 px screen', () => visit({ ...PHONE, viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' }, async page => {
     const wide = [];
     for (const path of pages().filter(path => !path.startsWith('tour') && (!path.startsWith('tags/') || path === 'tags/' || path === 'tags/git/'))) {

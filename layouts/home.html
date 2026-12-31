@@ -1,53 +1,153 @@
 {{ define "main" }}
-  {{ $reading := partial "home-reading.html" . }}
-  <div class="cover">
-    <canvas id="flight" aria-hidden="true"></canvas>
-    <div class="composition">
-      <h1 class="identity">
-        <span class="name" data-ink="title">Alcedo</span>
-        <span class="caption" data-ink="caption">HOMELAB NOTES</span>
-      </h1>
-      <p class="description">하얀 입자로 이루어진 물총새가 검은 수면 위에 날개를 펼칩니다. 아래로 내리면 프로젝트와 기술 노트를 읽을 수 있습니다.</p>
-      <details class="switch">
-        <summary aria-controls="destinations">
-          <span class="show" data-ink="open">MENU</span>
-          <span class="hide" data-ink="close">CLOSE</span>
-          <svg viewBox="0 0 32 24" aria-hidden="true">
-            <path class="show" d="M0 7H32M0 17H32"/>
-            <path class="hide" d="M6 2L26 22M6 22L26 2"/>
-          </svg>
-        </summary>
-      </details>
-      <nav id="destinations" aria-label="주 메뉴">
-        {{ range slice "Projects" "Notes" "Tour" "About" "Search" }}
-          <a class="destination" data-route="{{ lower . }}" href="{{ printf "%s/" (lower .) | relURL }}{{ if eq . "Tour" }}#lab{{ end }}"><span data-ink="link">{{ . }}</span></a>
-        {{ end }}
-        <div class="channels">
-          <a href="{{ site.Params.githubURL }}" rel="me"><span data-ink="channel">GITHUB</span>{{ partial "diagonal-arrow.html" . }}</a>
-          {{ if fileExists "static/alcedo-portfolio.pdf" }}
-          <a href="{{ "alcedo-portfolio.pdf" | relURL }}" aria-label="포트폴리오 한 장 요약 PDF"><span data-ink="channel">PDF</span>{{ partial "diagonal-arrow.html" . }}</a>
-          {{ else }}
-          <a href="{{ site.Params.repositoryURL }}"><span data-ink="channel">CODE</span>{{ partial "diagonal-arrow.html" . }}</a>
-          {{ end }}
-        </div>
-      </nav>
-      {{ if $reading }}
-        <div class="cover-intro">
-          <p>백업과 배포를 검증하는 도구를 만듭니다.</p>
-          <div class="cover-links">
-            <a href="#reading">{{ if where site.RegularPages "Section" "projects" }}프로젝트{{ else }}노트{{ end }}<span class="verb"> 보기</span>{{ partial "particle-arrow.html" "down" }}</a>
-            <a href="{{ site.Params.repositoryURL }}" lang="en" aria-label="GitHub · Homelab Notes">GitHub{{ partial "particle-arrow.html" "diagonal" }}</a>
-          </div>
-        </div>
-        <a class="dive" href="#reading" aria-label="아래 기록으로 이동">
-          <svg aria-hidden="true" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 2.6">
-            <path d="M2 2L14 12L26 2"/>
-          </svg>
-        </a>
-      {{ end }}
+{{- /* Two projects have a scene of their own. Any other project, and the three
+       newest notes, take part once their front matter has a `figure`. */ -}}
+{{- $recovery := site.GetPage "/projects/restore-check" -}}
+{{- $delivery := site.GetPage "/projects/building-a-record-system" -}}
+{{- $figures := slice -}}
+{{- range site.RegularPages.ByDate.Reverse }}{{ if .Params.figure }}{{ $figures = $figures | append . }}{{ end }}{{ end -}}
+{{- $projects := where $figures "Section" "projects" -}}
+{{- $notes := first 3 (where $figures "Section" "notes") -}}
+<div class="acts" data-acts>
+  <section class="act act-surface" id="surface" data-label="수면" style="--long:1.9">
+    <div class="stage">
+      <h1 class="wordmark" lang="en">Alcedo</h1>
+      <div class="opening">
+        <p class="lead">백업과 배포를<br>검증하는 도구를 만듭니다</p>
+        <p>홈랩 엔지니어링 포트폴리오</p>
+      </div>
+      <div class="opening-actions">
+        <button class="cta" type="button" data-brief-open hidden>30초 요약 보기</button>
+        <a class="go" href="{{ if $recovery }}#restore{{ else }}{{ "projects/" | relURL }}{{ end }}">만든 것부터 보기{{ partial "bill.html" . }}</a>
+      </div>
+      <p class="descend" aria-hidden="true">내려가면 잠수합니다</p>
     </div>
-  </div>
-  <div class="reading-stage">
-    {{ $reading }}
-  </div>
+  </section>
+
+  <section class="act" id="refraction" data-label="굴절" aria-labelledby="refraction-title" style="--long:2.3">
+    <div class="stage">
+      <div class="copy copy-high">
+        <h2 id="refraction-title">물고기는 보이는 자리에 없습니다</h2>
+        <p>물에서 나온 빛은 수면에서 꺾입니다. 그래서 물총새가 보는 물고기는 실제보다 위에 떠 있습니다.</p>
+        <p>백업 완료 메시지와 배포 성공 표시도 수면에 비친 모습입니다. 저는 백업을 빈 폴더에 복원해 보고, 배포할 파일을 다시 읽어 확인합니다.</p>
+      </div>
+      <p class="mark" data-mark="ghost" aria-hidden="true">보이는 위치</p>
+      <p class="mark is-catch" data-mark="real" aria-hidden="true">실제 위치</p>
+    </div>
+  </section>
+
+  <section class="act act-dive" id="dive" data-label="잠수" aria-label="잠수" style="--long:2">
+    <div class="stage">
+      <p class="plunge">그래서 직접<br>들어가 확인합니다</p>
+    </div>
+  </section>
+
+  {{ with $recovery }}{{ $restore := partialCached "evidence.html" "restore" "restore" }}
+  <section class="act" id="restore" data-label="복원 검사" aria-labelledby="restore-title" style="--long:3.4">
+    <span id="reading"></span>
+    <div class="stage">
+      <div class="copy">
+        <h2 id="restore-title">파일 {{ $restore.files }}개 중 하나만 달라도 찾아냅니다</h2>
+        <p>1바이트를 바꾼 ZIP도 정상적으로 열립니다. 그래서 Git 번들을 빈 폴더에 복원하고, 따로 적어 둔 커밋 ID와 ZIP 속 파일을 차례로 대조하는 Python 도구를 만들었습니다.</p>
+        <fieldset class="cases" data-choice="restore">
+          <legend><span class="film-only">물고기 한 마리가 파일 하나입니다. </span>백업에 넣은 변화를 골라 보세요.</legend>
+          {{ range $i, $case := $restore.cases }}
+          <label{{ if $i }} class="is-fault"{{ end }}><input type="radio" name="restore" value="{{ $i }}"{{ if not $i }} checked{{ end }}><span>{{ .name }}</span><b>{{ .verdict }}</b></label>
+          {{ end }}
+        </fieldset>
+        <a class="go" href="{{ .RelPermalink }}">{{ .Title }}{{ partial "bill.html" . }}</a>
+      </div>
+    </div>
+  </section>
+  {{ end }}
+
+  {{ with $delivery }}{{ $release := partialCached "evidence.html" "release" "release" }}
+  <section class="act" id="release" data-label="배포 검사" aria-labelledby="release-title" style="--long:3.2">
+    <div class="stage">
+      <div class="copy">
+        <h2 id="release-title">성공한 빌드에서 놓친 오류를 막았습니다</h2>
+        <p>검색 색인이 사라져도 빌드는 성공했고 기존 검사도 통과했습니다. 검사 범위를 검색 색인과 파일 내용까지 넓힌 뒤, 같은 오류를 다시 넣어 비교했습니다.</p>
+        <fieldset class="gate" data-choice="release">
+          <legend class="visually-hidden">배포 검사 선택</legend>
+          <div class="switch">
+            <label><input type="radio" name="release" value="0" checked><span>기존 검사</span></label>
+            <label><input type="radio" name="release" value="1"><span>개선한 검사</span></label>
+          </div>
+          <ul>
+            {{ range after 1 $release.cases }}
+            <li><span>{{ .name }}</span><b class="was is-{{ .before }}">{{ .was }}</b><b class="now is-{{ .after }}">{{ .now }}</b></li>
+            {{ end }}
+          </ul>
+        </fieldset>
+        <a class="go" href="{{ .RelPermalink }}">{{ .Title }}{{ partial "bill.html" . }}</a>
+      </div>
+    </div>
+  </section>
+  {{ end }}
+
+  {{ range $i, $page := $projects | append $notes }}
+  {{ $project := eq .Section "projects" }}
+  {{ $label := "" }}{{ if eq $i 0 }}{{ $label = cond $project "프로젝트" "노트" }}{{ else if eq $i (len $projects) }}{{ $label = "노트" }}{{ end }}
+  <section class="act act-note" id="note-{{ $i }}" {{ with $label }}data-label="{{ . }}"{{ end }} data-figure="{{ .Params.figure }}" aria-labelledby="note-title-{{ $i }}" style="--long:1.7">
+    <div class="stage">
+      <div class="copy">
+        <p class="figure" aria-hidden="true">{{ .Params.figure }}</p>
+        {{ with .Params.figureLabel }}<p class="figure-label">{{ . }}</p>{{ end }}
+        <h2 id="note-title-{{ $i }}">{{ .Title }}</h2>
+        {{ with .Params.cardSummary | default .Params.summary }}<p>{{ . }}</p>{{ end }}
+        <a class="go" href="{{ .RelPermalink }}">{{ if $project }}프로젝트 보기{{ else }}노트 읽기{{ end }}<span class="visually-hidden">: {{ .Title }}</span>{{ partial "bill.html" . }}</a>
+        {{ if and (not $project) (eq (add $i 1) (add (len $projects) (len $notes))) }}<a class="go is-quiet" href="{{ "notes/" | relURL }}">노트 전체 보기{{ partial "bill.html" . }}</a>{{ end }}
+      </div>
+    </div>
+  </section>
+  {{ end }}
+
+  <section class="act" id="feather" data-label="구조색" aria-labelledby="feather-title" style="--long:2.1">
+    <div class="stage">
+      <div class="copy">
+        <h2 id="feather-title">이 파란색은 색소가 아닙니다</h2>
+        <p>물총새의 파란 깃털에는 파란 색소가 없습니다. 깃가지 속 스펀지 같은 구조가 파란빛을 골라 되돌려 보낼 뿐입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="act" id="foam" aria-labelledby="foam-title" style="--long:2.1">
+    <div class="stage">
+      <div class="copy">
+        <h2 id="foam-title">보이는 것 아래의 구조</h2>
+        <dl class="stack">
+          <div><dt>Python</dt><dd>복원 검사기와 배포 검사기</dd></div>
+          <div><dt>Git, Linux</dt><dd>번들 복원, 커밋과 파일 대조</dd></div>
+          <div><dt>GitHub Actions</dt><dd>검사를 통과한 결과만 배포</dd></div>
+          <div><dt>Hugo</dt><dd>글과 검색 색인 빌드</dd></div>
+          <div><dt>JavaScript, WebGL2</dt><dd>라이브러리 없이 만든 이 화면의 입자 엔진</dd></div>
+        </dl>
+        <p class="readout" data-readout hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="act act-dawn" id="contact" data-label="연락" aria-labelledby="contact-title" style="--long:1.6">
+    <div class="stage">
+      <div class="copy">
+        <h2 id="contact-title">확인이 필요한 일이 있다면 불러 주세요</h2>
+        <div class="contact">
+          {{ if fileExists "static/alcedo-portfolio.pdf" }}<a class="cta" href="{{ "alcedo-portfolio.pdf" | relURL }}">한 장 요약 (PDF)</a>{{ end }}
+          {{ with site.Params.email }}<a class="go" href="mailto:{{ . }}">이메일 보내기{{ partial "bill.html" . }}</a>{{ end }}
+          <a class="go" href="{{ site.Params.repositoryURL }}/issues">GitHub에 질문 남기기{{ partial "bill.html" . }}</a>
+          <a class="go" href="{{ "about/" | relURL }}">Alcedo 소개{{ partial "bill.html" . }}</a>
+        </div>
+      </div>
+      <footer class="colophon">
+        <p>© {{ now.Year }} Alcedo</p>
+        <nav aria-label="바로가기">
+          <a href="{{ "projects/" | relURL }}">프로젝트</a>
+          <a href="{{ "notes/" | relURL }}">노트</a>
+          <a href="{{ site.Params.githubURL }}" rel="me" lang="en">GitHub</a>
+          <a href="{{ "index.xml" | relURL }}" lang="en">RSS</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+</div>
+<nav class="depth" aria-label="장면 이동" data-depth hidden></nav>
 {{ end }}

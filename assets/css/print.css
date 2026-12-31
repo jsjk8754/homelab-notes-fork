@@ -1,0 +1,100 @@
+/* On paper: black text, the cobalt of the summary sheet and nothing that moves. */
+@page { margin: 16mm 17mm 15mm; }
+@layer base { .print-address { display: none; } }
+
+@media print {
+  @layer print {
+    :root { color-scheme: light; --text: #14181c; --soft: #333d45; --faint: #59646c; --line: #bcc7ce; --blue: #1450c8; --cobalt: #1450c8; --ember: #b4460c; --gutter: 0px; }
+    /* Words that wait for their dust are only transparent; paper cannot wait. */
+    *, *::before, *::after { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; translate: none !important; text-shadow: none !important; }
+    html, body { min-height: 0; background: none; color: var(--text); font-size: 10.5pt; line-height: 1.7; }
+    #film, #sparks, .act:is(#dive, #feather) { display: none !important; }
+    :is(dialog, input, button, .skip-link, .main-nav, .depth, .toc, .reading-progress, .reader-notice, .topic-picker, .site-footer nav, .bill, .go, .cta) { display: none !important; }
+    :is(.descend, .mark, .film-only, .readout, .opening-actions, .cover-window, .record-window, .experiment-window, .colophon) { display: none !important; }
+    .back-link::before, .stage::before, .stage::after { display: none !important; }
+    :is(.article-actions, .copy-status, .code-lang, .heading-anchor, .article-next, .study-settings, .search-page [role]) { display: none !important; }
+    h1, h2, h3, legend { color: var(--text) !important; break-after: avoid; }
+    p, li, dd { orphans: 3; widows: 3; }
+    a { color: inherit; text-decoration-color: var(--blue); }
+    .outcome, :is(.cover-copy, .record-copy) > .outcome { color: var(--ember); }
+
+    .site-header { position: static; height: auto; padding: 0 0 8mm; }
+    .site-header::before, .is-home .site-header { display: none; }
+    .brand { font-size: 21pt; color: var(--blue); }
+    .site-footer { display: none; }
+    .print-address { display: block; margin-top: 9mm; padding-top: 3mm; border-top: 1px solid var(--line); font-size: 9pt; color: var(--faint); }
+
+    .acts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 8mm; }
+    .act { grid-column: 1 / -1; height: auto; break-inside: avoid; }
+    .act-note { grid-column: span 2; }
+    .stage, .act-surface .stage { position: static; display: block; height: auto; min-height: 0; padding: 0 0 9mm; overflow: visible; }
+    .wordmark, .figure { display: block !important; position: static; width: auto; padding: 0; background: none; color: var(--blue) !important; }
+    .wordmark { margin-bottom: 7mm; font-size: 78pt; }
+    .opening, .copy-high { margin: 0; }
+    .lead { margin-bottom: 2mm; font-size: 24pt; }
+    .copy, .act-dawn .copy { max-width: none; }
+    .copy h2, .act-dawn .copy h2 { max-width: none; margin-bottom: 3mm; font-size: 19pt; }
+    .cases, .switch { margin: 4mm 0 0; }
+    .cases legend { padding-bottom: 2mm; font-size: 0; }
+    .cases legend::after { content: '백업에 넣은 변화와 검사 결과'; font-size: 9.5pt; }
+    .cases label, .gate li { min-height: 0; padding: 1.5mm 0; border-color: var(--line); }
+    .cases label::after, .switch label::after { display: none; }
+    .cases label span { color: var(--text) !important; font-weight: 400 !important; }
+    .gate li, .switch { display: grid; grid-template-columns: 1fr 22mm 22mm; }
+    .gate .now { grid-area: 1 / 3; }
+    .switch label { grid-area: 1 / 2; padding: 0 0 1.5mm; color: var(--soft) !important; font-size: 9.5pt; font-weight: 400 !important; }
+    .switch label + label { grid-area: 1 / 3; }
+    .act-note .copy .figure { font-size: 38pt; }
+    .act-note .copy .figure-label { margin: 1mm 0 2mm; font-size: 9pt; }
+    .act-note h2 { font-size: 13pt; }
+    .act-note .copy p { font-size: 9.5pt; }
+    .stack > div { padding: 1.5mm 0; }
+    .act-dawn .stage { padding: 0; }
+    .contact { gap: 1mm; margin: 0; }
+    .contact .go:is([href^="http"], [href^="mailto:"]) { display: block !important; width: 100%; min-height: 0; font-weight: 400; text-decoration: none; }
+    .contact .go::after { content: '  ' attr(href); color: var(--blue); }
+
+    .cover, .cover.is-low { display: block; min-height: 0; padding: 0 0 9mm; }
+    .cover-copy, .record-copy > p { max-width: none; }
+    .cover h1 { margin: 1mm 0 4mm; font-size: 27pt; }
+    .back-link { min-height: 0; margin: 0; }
+    .article-meta { margin-top: 4mm; font-size: 9.5pt; }
+    .article-layout { display: block; padding: 0; }
+    .prose { font-size: 10.5pt; line-height: 1.75; color: var(--text); }
+    .prose :is(strong, blockquote) { color: var(--text); }
+    .prose h2 { margin-top: 9mm; font-size: 16.5pt; }
+    .prose h3 { margin-top: 6mm; font-size: 13pt; }
+    .prose code { padding: 0; background: none; color: inherit; }
+    .highlight { margin-inline: 0; background: none; border: 1px solid var(--line); break-inside: avoid; }
+    .highlight pre { padding: 3mm 4mm; font-size: 8.8pt; line-height: 1.65; white-space: pre-wrap; overflow: visible; }
+    .highlight code, .chroma * { color: var(--text) !important; overflow-wrap: anywhere; }
+    .table-scroll { overflow: visible; margin-inline: 0; padding-inline: 0; }
+    .prose table { font-size: 9.5pt; }
+    .article-tags { margin-top: 7mm; font-size: 9.5pt; }
+
+    /* Every measured case is printed with its details, open or not. */
+    .experiment { margin: 6mm 0 !important; }
+    .experiment-row { min-height: 0; padding: 2mm 0; }
+    .experiment-columns { break-after: avoid; }
+    .experiment-case { background: none; break-inside: avoid; }
+    .experiment-case::before { display: none; }
+    .experiment-case summary > span:first-child { padding: 0; color: var(--text) !important; }
+    details.experiment-case::details-content { content-visibility: visible; block-size: auto; }
+    .experiment-detail { padding: 0 0 3mm; font-size: 9.5pt; }
+    .experiment-detail samp { margin-top: 1mm; font-size: 8.5pt; color: var(--soft); }
+    density-study { break-inside: avoid; }
+    density-study figure { background: none; }
+    density-study img { display: block !important; }
+    density-study canvas { display: none !important; }
+
+    .archive-heading { display: block; min-height: 0; padding: 0 0 7mm; }
+    .archive-heading h1 { font-size: 34pt; }
+    .record { display: block; min-height: 0; padding: 6mm 0; break-inside: avoid; }
+    .record-copy { padding: 0; }
+    .record h2 { margin-bottom: 2mm; font-size: 17pt; }
+    .record-meta { margin-top: 2mm; font-size: 9.5pt; }
+    .topics .archive-heading, .topic-list, .search-index { max-width: none; padding-inline: 0; }
+    .topic-list a, .search-results a { padding: 2.5mm 0; break-inside: avoid; }
+    .topic-list span:first-child { font-size: 15pt; }
+  }
+}

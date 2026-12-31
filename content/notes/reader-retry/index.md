@@ -1,14 +1,14 @@
 +++
 title = "503 오류에도 읽던 위치 지키기"
 date = 2026-12-30
+lastmod = 2026-12-31
 summary = "다음 글을 열 수 없을 때 주소와 본문, 스크롤 위치가 함께 유지되는지 503 응답으로 시험했습니다."
 cardSummary = "열 번 눌러도 요청은 한 번만 보내고, 실패해도 같은 줄에 머무는 방법"
-tourTitle = "503 오류와 읽던 위치"
-tourSummary = "다음 글을 열지 못해도 위치를 지킵니다."
 category = "Reliability"
 tags = ["javascript", "playwright", "http"]
 topics = ["reliability", "testing"]
-featured = true
+figure = "10→1"
+figureLabel = "연속 클릭 10번에 요청은 1번"
 draft = false
 repository = "https://github.com/helloalcedo/homelab-notes/blob/3d8a1a06fb8525102a68d4ff61d3c93c1b78ce6d/assets/js/article-reader.js#L157-L211"
 +++
@@ -44,4 +44,12 @@ repository = "https://github.com/helloalcedo/homelab-notes/blob/3d8a1a06fb852510
 python3 scripts/tests/browser_harden.py
 ```
 
-`check_reader passed`가 출력되면 위의 주소와 요청 횟수, 위치 검사가 모두 통과한 것입니다. 서버가 실제로 중단된 상황이나 서로 다른 기기에서의 위치 동기화는 시험하지 않았습니다. 동작 줄이기나 JavaScript 비활성화로 일반 페이지 이동을 쓰는 경우에는 브라우저가 이동과 복원을 담당합니다.
+`check_reader passed`가 출력되면 위의 주소와 요청 횟수, 위치 검사가 모두 통과한 것입니다.
+
+2026년 12월 31일에 사이트 화면을 새로 만들었습니다. 글 상자 대신 문서 전체를 스크롤하도록 바뀌어 전환 코드와 검사도 다시 썼습니다. Hugo 0.166.0, Playwright 1.63.0, Chromium 159에서 같은 조건을 실행했고, 이번에도 요청은 한 번이었으며 주소와 스크롤 위치 544px가 유지됐습니다. 새 화면은 아래 명령으로 검사합니다.
+
+```bash
+node --test scripts/tests/browser_site.mjs
+```
+
+서버가 실제로 중단된 상황이나 서로 다른 기기에서의 위치 동기화는 시험하지 않았습니다. 동작 줄이기나 JavaScript 비활성화로 일반 페이지 이동을 쓰는 경우에는 브라우저가 이동과 복원을 담당합니다.

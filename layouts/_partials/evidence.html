@@ -1,0 +1,30 @@
+{{- /* Measured verdicts from the published JSON, with the wording shared by the
+       home film and the articles. */ -}}
+{{- $release := eq . "release" -}}
+{{- $path := printf "evidence/%s-3d8a1a0.json" . -}}
+{{- $report := os.ReadFile (printf "static/%s" $path) | transform.Unmarshal -}}
+{{- $copy := dict
+  "match"          (slice "정상 백업" (printf "파일 %d개 일치" (int ((index $report.cases 0).files | default 0))) "복원한 커밋과 모든 추적 파일의 경로, 크기, 내용이 일치했습니다.")
+  "missing"        (slice "파일 하나 삭제" "누락" "ZIP에서 설정 파일을 뺐습니다. 복원된 저장소의 파일 목록에만 경로가 남습니다.")
+  "extra"          (slice "파일 하나 추가" "추가" "ZIP에만 파일을 넣었습니다. 추적 파일을 하나씩 읽기만 하면 놓칠 수 있어 두 목록의 차집합을 양쪽에서 확인합니다.")
+  "changed"        (slice "한 바이트 변경" "내용 불일치" "설정 파일 첫 바이트의 한 비트를 뒤집고 ZIP을 다시 만들었습니다. 크기와 파일 이름이 같아도 내용을 비교하면 차이가 드러납니다.")
+  "wrong-commit"   (slice "이전 버전 복원" "커밋 불일치" "직전 커밋으로 번들을 만들었습니다. 저장소 자체는 정상이어도 기준과 다르므로 파일 비교 전에 검사를 멈춥니다.")
+  "intact"         (slice "정상 빌드" "" "파일을 바꾸지 않은 상태입니다. 두 검사 모두 통과해야 합니다.")
+  "missing-script" (slice "스크립트 삭제" "" "홈에서 참조하는 JavaScript 파일을 삭제했습니다. HTML에 남은 경로가 가리키는 파일이 없어 두 검사가 모두 차단합니다.")
+  "missing-index"  (slice "검색 색인 삭제" "" "검색 페이지는 두고 index.json만 지웠습니다. 새 검사기는 색인을 별도로 열어 누락을 확인합니다.")
+  "stale-link"     (slice "없는 글로 연결" "" "검색 결과 하나의 주소를 발행하지 않은 경로로 바꿨습니다. 색인은 읽히지만 실제 글 주소 목록과 일치하지 않습니다.")
+  "changed-script" (slice "스크립트에 줄바꿈 추가" "" "파일명과 경로를 유지한 채 JavaScript 끝에 줄바꿈 한 글자를 더했습니다. 파일의 SHA-256 값이 HTML에 기록된 값과 달라집니다.")
+-}}
+{{- $states := dict "pass" "통과" "block" "차단" -}}
+{{- $cases := slice -}}
+{{- range $row := $report.cases -}}
+  {{- $key := cond $release $row.case $row.result -}}
+  {{- $words := index $copy $key -}}
+  {{- $facts := $key -}}
+  {{- with $row.path }}{{ $facts = printf "%s · %s" $facts . }}{{ end -}}
+  {{- if eq $key "changed" }}{{ $facts = printf "%s · %d bytes" $facts (int $report.bytes) }}{{ end -}}
+  {{- with $row.actual }}{{ $facts = printf "%s · %s" $facts . }}{{ end -}}
+  {{- $cases = $cases | append (dict "key" $key "name" (index $words 0) "verdict" (index $words 1) "text" (index $words 2) "facts" $facts
+        "before" $row.before "after" $row.after "was" (index $states ($row.before | default "")) "now" (index $states ($row.after | default ""))) -}}
+{{- end -}}
+{{- return (dict "path" $path "release" $release "cases" $cases "files" (int ((index $report.cases 0).files | default 0))) -}}

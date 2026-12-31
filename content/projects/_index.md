@@ -1,5 +1,5 @@
 +++
-title = "Projects"
+title = "프로젝트"
 date = 2026-09-24
 lastmod = 2026-12-30
 summary = "Git 백업 복원과 GitHub Pages 배포에 사용한 검사 도구와 실험 결과"

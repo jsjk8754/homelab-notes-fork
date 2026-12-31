@@ -8,6 +8,8 @@ tags = ["git", "backup"]
 topics = ["homelab", "backup"]
 category = "Backup"
 draft = false
+figure = "195"
+figureLabel = "원본과 대조한 파일 수"
 +++
 
 ## 1. 복원에 성공했다는 기준

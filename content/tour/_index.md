@@ -1,5 +1,7 @@
 +++
-title = "Tour"
-summary = "물총새를 따라 여섯 장면으로 둘러보는 홈랩 기록"
+title = "옮긴 페이지"
+summary = "Tour는 홈으로 합쳤습니다."
 outputs = ["HTML"]
+[sitemap]
+  disable = true
 +++

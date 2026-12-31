@@ -1,7 +1,8 @@
 {{- $mask := (resources.Get "art/kingfisher.png").Resize "1100x jpg q93" | fingerprint -}}
 {{- $still := resources.Get "art/particle-study.png" | fingerprint -}}
 {{- $description := "왼쪽은 물총새 전체, 오른쪽은 눈 주변을 네 배로 확대한 입자 분포" -}}
-<density-study data-map="{{ $mask.RelPermalink }}">
+{{- $script := resources.Get "js/density-study.js" | js.Build (dict "targetPath" "js/study.js" "format" "esm" "target" "es2022" "minify" true) | fingerprint -}}
+<density-study data-map="{{ $mask.RelPermalink }}" data-script="{{ $script.RelPermalink }}">
   <div class="study-settings">
     <div class="study-ratios">
       <span>픽셀 비율 2×</span>

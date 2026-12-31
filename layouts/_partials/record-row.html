@@ -1,0 +1,15 @@
+{{- /* One project or note. The window stays empty: the film shows its picture there. */ -}}
+{{- $page := .page -}}
+{{- $figure := $page.Params.figure | default (printf "%02d" (partial "record-number.html" $page)) -}}
+<article class="record" data-section="{{ $page.Section }}">
+  <div class="record-window" data-shot="{{ $page.Params.experiment | default "figure" }}" data-figure="{{ $figure }}" aria-hidden="true"></div>
+  <div class="record-copy">
+    <h2 dir="auto" style="view-transition-name:{{ partial "transition-name.html" $page }}"><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>
+    {{ with $page.Params.summary }}<p dir="auto">{{ . }}</p>{{ end }}
+    {{ with $page.Params.result }}<p class="outcome">{{ . }}</p>{{ end }}
+    <p class="record-meta">
+      {{ with $page.Params.stack }}<span>{{ delimit . ", " }}</span>{{ else }}<time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006.01.02" }}</time>{{ end }}
+      {{ partial "bill.html" . }}
+    </p>
+  </div>
+</article>

@@ -1,5 +1,5 @@
 +++
-title = "Notes"
+title = "노트"
 date = 2026-09-24
 lastmod = 2026-12-30
 summary = "홈랩의 한 가지 문제를 다시 풀어 볼 수 있도록 작성한 기술 노트"

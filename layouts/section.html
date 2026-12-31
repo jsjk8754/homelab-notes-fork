@@ -1,57 +1,48 @@
 {{ define "main" }}
 {{ if eq .Section "about" }}
-<div class="shell about-layout">
-  <header class="page-heading">
-    <h1 data-mark lang="en"><span data-ink="script">Alcedo</span></h1>
-    <p>홈랩에서 백업과 배포를 검증합니다.</p>
-    <div class="about-links">
-      <a class="text-link" href="{{ site.Params.githubURL }}" rel="me" lang="en">GitHub {{ partial "diagonal-arrow.html" . }}</a>
-      {{ if fileExists "static/alcedo-portfolio.pdf" }}
-      <a class="text-link" href="{{ "alcedo-portfolio.pdf" | relURL }}">한 장 요약 (PDF) {{ partial "diagonal-arrow.html" . }}</a>
-      {{ end }}
+<article class="page about">
+  <header class="cover">
+    <div class="cover-window" data-shot="perch" aria-hidden="true"></div>
+    <div class="cover-copy">
+      <h1>{{ .Params.headline | default .Title }}</h1>
+      <p class="article-summary">Alcedo는 물총새가 속한 무리의 학명입니다. 물총새는 수면에 비친 위치를 그대로 믿지 않고 물속의 물고기를 잡습니다.</p>
+      <div class="contact">
+        {{ if fileExists "static/alcedo-portfolio.pdf" }}<a class="cta" href="{{ "alcedo-portfolio.pdf" | relURL }}">한 장 요약 (PDF)</a>{{ end }}
+        {{ with site.Params.email }}<a class="go" href="mailto:{{ . }}">이메일 보내기{{ partial "bill.html" . }}</a>{{ end }}
+        <a class="go" href="{{ site.Params.githubURL }}" rel="me">GitHub{{ partial "bill.html" . }}</a>
+      </div>
     </div>
-    <div class="page-perch" data-kingfisher="water" aria-hidden="true"></div>
   </header>
-  <div class="prose">{{ .Content }}</div>
-</div>
+  <div class="article-layout"><div class="article-body"><div class="prose">{{ .Content }}</div></div></div>
+</article>
 {{ else }}
-{{ $count := len .RegularPages }}
-<div class="shell archive">
-  <header class="page-heading">
-    <a class="back-link" href="{{ site.Home.RelPermalink }}">Homelab Notes {{ partial "arrow.html" . }}</a>
-    <h1 data-mark lang="en"><span data-ink="script">{{ .Title }}</span></h1>
-    <div class="archive-intro">
-      <div class="prose">{{ .Content }}</div>
-      {{ if and $count (eq .Section "projects") (fileExists "static/alcedo-portfolio.pdf") }}
-        <a class="summary-pdf" href="{{ "alcedo-portfolio.pdf" | relURL }}">포트폴리오 한 장 요약 (PDF) {{ partial "diagonal-arrow.html" . }}</a>
+{{ $pages := .RegularPages.ByDate.Reverse }}
+<div class="page archive">
+  <header class="archive-heading">
+    <h1>{{ .Title }}</h1>
+    <div class="prose">{{ .Content }}</div>
+    {{ if and $pages (eq .Section "notes") }}
+      {{ $topics := slice }}
+      {{ range site.Taxonomies.tags.ByCount }}
+        {{ $count := len (where .Page.RegularPages "Section" "notes") }}
+        {{ if $count }}{{ $topics = $topics | append (dict "page" .Page "count" $count) }}{{ end }}
       {{ end }}
-    </div>
+      {{ with $topics }}
+      <details class="topic-picker">
+        <summary>주제별로 찾기</summary>
+        <nav class="tag-filter" aria-label="주제별 노트">
+          <a href="{{ $.RelPermalink }}" aria-current="page">전체 <span>{{ len $pages }}</span></a>
+          {{ range . }}<a href="{{ .page.RelPermalink }}#notes">{{ .page.LinkTitle }} <span>{{ .count }}</span></a>{{ end }}
+        </nav>
+      </details>
+      {{ end }}
+    {{ end }}
   </header>
-  {{ if and $count (eq .Section "notes") }}
-    {{ $topics := slice }}
-    {{ range site.Taxonomies.tags.ByCount }}
-      {{ $tagCount := len (where .Page.RegularPages "Section" "notes") }}
-      {{ if $tagCount }}{{ $topics = $topics | append (dict "page" .Page "count" $tagCount) }}{{ end }}
-    {{ end }}
-    {{ with $topics }}
-    <details class="topic-picker">
-      <summary>주제별로 찾기</summary>
-      <nav class="tag-filter" aria-label="주제별 노트">
-        <a class="active" href="{{ $.RelPermalink }}" aria-current="page">전체 <span>{{ $count }}</span></a>
-        {{ range . }}<a href="{{ .page.RelPermalink }}#notes">{{ .page.LinkTitle }} <span>{{ .count }}</span></a>{{ end }}
-      </nav>
-    </details>
-    {{ end }}
-  {{ end }}
-  {{ with .RegularPages.ByDate.Reverse }}
-  <div class="record-list">
-    {{ range . }}
-      {{ if eq $.Section "projects" }}{{ partial "project-row.html" (dict "page" .) }}{{ else }}{{ partial "note-row.html" (dict "page" .) }}{{ end }}
-    {{ end }}
-  </div>
+  {{ with $pages }}
+  <div class="record-list">{{ range . }}{{ partial "record-row.html" (dict "page" .) }}{{ end }}</div>
   {{ else }}
   <p class="empty-list">아직 공개한 {{ if eq .Section "projects" }}프로젝트가{{ else }}노트가{{ end }} 없습니다.</p>
-  <a class="text-link" href="{{ "about/" | relURL }}">홈랩 노트 소개 {{ partial "arrow.html" . }}</a>
+  <a class="go" href="{{ "about/" | relURL }}">Alcedo 소개{{ partial "bill.html" . }}</a>
   {{ end }}
 </div>
 {{ end }}

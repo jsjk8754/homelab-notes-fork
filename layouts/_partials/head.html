@@ -1,0 +1,46 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#02060c">
+{{ $title := .Title }}{{ if not .IsHome }}{{ $title = printf "%s · Alcedo" .Title }}{{ end }}
+<title>{{ $title }}</title>
+{{ if eq .Kind "404" }}<meta name="robots" content="noindex">{{ end }}
+{{ $description := .Params.summary | default .Description | default site.Params.description }}
+<meta name="description" content="{{ $description }}">
+<meta name="author" content="{{ site.Params.author }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="ko_KR">
+{{ $preview := "alcedo-preview.png" | absURL }}
+{{ $alt := "밤의 수면 위에 깃털로 쓴 Alcedo와 그 앞에서 정지 비행하는 물총새" }}
+<meta property="og:image" content="{{ $preview }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="{{ $alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ $preview }}">
+<meta name="twitter:image:alt" content="{{ $alt }}">
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ "index.xml" | relURL }}">
+{{ $text := resources.Get "fonts/text.woff2" | fingerprint }}
+{{ $display := resources.Get "fonts/display.woff2" | fingerprint }}
+<link rel="preload" href="{{ $text.RelPermalink }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ $display.RelPermalink }}" as="font" type="font/woff2" crossorigin>
+{{ $type := resources.Get "css/type.css" | resources.ExecuteAsTemplate "css/type.gen.css" . }}
+{{ $css := slice $type (resources.Get "css/base.css") (resources.Get "css/film.css") (resources.Get "css/page.css") (resources.Get "css/print.css") | resources.Concat "css/alcedo.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+<script>
+  // Hold the first frame dark only while the picture can really start.
+  document.documentElement.classList.add('js');
+  for (const name of ['pageswap', 'pagereveal']) addEventListener(name, ({ viewTransition: t }) => {
+    if (t) for (const p of [t.ready, t.finished, t.updateCallbackDone]) p?.catch(() => {});
+  });
+</script>
+{{ $js := resources.Get "js/main.js" | js.Build (dict "targetPath" "js/alcedo.js" "format" "esm" "target" "es2022" "minify" true) | fingerprint }}
+<script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"{{ site.Home.RelPermalink }}*"},{"not":{"href_matches":"*.pdf"}},{"not":{"href_matches":"*.json"}}]},"eagerness":"moderate"}]}</script>

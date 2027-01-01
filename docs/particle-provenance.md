@@ -22,7 +22,7 @@
 
 ### 이전 화면에서 남은 것
 
-[휴대폰에서도 선명한 입자 물총새](https://helloalcedo.github.io/homelab-notes/notes/mobile-particles/) 글의 비교 실험은 당시 홈의 표본 계산을 그대로 실행한다. 그래서 `assets/js/density-study.js`, `assets/js/landing/`, `assets/js/morph.js`를 남겨 두었다. 이 파일들은 해당 글에서만 불러온다.
+[휴대폰에서도 선명한 입자 물총새](https://jsjk8754.github.io/homelab-notes-fork/notes/mobile-particles/) 글의 비교 실험은 당시 홈의 표본 계산을 그대로 실행한다. 그래서 `assets/js/density-study.js`, `assets/js/landing/`, `assets/js/morph.js`를 남겨 두었다. 이 파일들은 해당 글에서만 불러온다.
 
 - `assets/art/kingfisher.png`는 이 사이트를 위해 이미지 생성 도구로 만든 흑백 물총새 자료다. Hugo가 배포용 JPEG를 만들고 원본 PNG는 배포하지 않는다.
 - `assets/art/particle-study.png`는 [표본 계산 코드](https://github.com/helloalcedo/homelab-notes/blob/d527850fe3f4afde0a993252eb9a4ff38faca80e/assets/js/density-study.js)를 실행한 Canvas 2D 화면이다. 가로 390px, 세로 844px인 화면에서 픽셀 비율을 2로 놓은 표본 77,205개로 만들었다. 왼쪽은 전체, 오른쪽은 눈 주변의 4배 확대다. 스크립트나 그래픽을 사용할 수 없을 때 보여 준다.
@@ -73,9 +73,9 @@ make check
 
 ## 공유 이미지와 PDF
 
-- `static/alcedo-preview.png`와 `static/alcedo-portfolio.pdf`는 `scripts/print/make.mjs`로 만든다. 2026년 12월 31일에 Node.js용 Playwright 1.63.0과 Chromium 159로 만들었다. 그림은 홈의 첫 장면을 점 262,144개로 그린 정지 화면이다. PNG는 화소를 바꾸지 않고 용량만 줄였다.
+- `static/alcedo-preview.png`와 `static/alcedo-portfolio.pdf`는 `scripts/print/make.mjs`로 만든다. 2026년 12월 31일에 Node.js용 Playwright 1.63.0과 Chromium 159로 만들었다. 그림은 홈의 첫 장면을 점 262,144개로 그린 정지 화면이다. PNG는 화소를 바꾸지 않고 용량만 줄였다. PDF는 공개 주소가 바뀌어 2027년 1월 1일에 같은 도구로 다시 만들었다.
 - PDF 표지에서 수면 아래가 흰 종이로 흩어지는 부분은 같은 그림의 색을 뽑아 만든 점이다. 물고기 그림의 마릿수와 배포 검사 표는 `static/evidence/`의 JSON에서 읽는다. 나머지 문구는 `scripts/print/sheet.html`에 있다.
-- PDF의 QR은 `qrcode` 1.5.4로 [홈 주소](https://helloalcedo.github.io/homelab-notes/)를 인코딩한 도형이다. 200dpi로 출력한 화면에서 같은 주소로 읽히는 것을 확인했다. 실물 인쇄물은 미검증이다.
+- PDF의 QR은 `qrcode` 1.5.4로 [홈 주소](https://jsjk8754.github.io/homelab-notes-fork/)를 인코딩한 도형이다. 200dpi로 출력한 화면에서 같은 주소로 읽히는 것을 확인했다. 실물 인쇄물은 미검증이다.
 - `static/favicon.svg`는 물총새의 옆얼굴과 부리를 단순하게 그린 벡터 도형이다.
 
 글의 결과나 링크를 바꾸면 PDF와 공유 이미지도 다시 만들고 함께 확인한다.

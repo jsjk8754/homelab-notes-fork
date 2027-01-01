@@ -1,7 +1,7 @@
 // Draw the share image and the one-page summary with the site's own engine.
 //
 //   make serve                       # in another terminal
-//   node scripts/print/make.mjs http://localhost:1313/homelab-notes/
+//   node scripts/print/make.mjs http://localhost:1313/homelab-notes-fork/
 //
 // Needs Playwright for Node and its Chromium. Numbers come from the published
 // evidence files; the wording is in sheet.html.
@@ -9,8 +9,8 @@ import { createRequire } from 'node:module';
 import { readFile, writeFile } from 'node:fs/promises';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const site = process.argv[2] || 'http://localhost:1313/homelab-notes/';
-const home = 'https://helloalcedo.github.io/homelab-notes/';
+const site = process.argv[2] || 'http://localhost:1313/homelab-notes-fork/';
+const home = 'https://jsjk8754.github.io/homelab-notes-fork/';
 const root = new URL('../../', import.meta.url);
 const evidence = async name => JSON.parse(await readFile(new URL(`static/evidence/${name}.json`, root), 'utf8'));
 const [restore, release] = await Promise.all([evidence('restore-3d8a1a0'), evidence('release-3d8a1a0')]);

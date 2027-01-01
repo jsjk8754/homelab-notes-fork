@@ -1,7 +1,7 @@
 +++
 title = "홈랩 노트 배포 자동화"
 date = 2026-09-24
-lastmod = 2026-12-31
+lastmod = 2027-01-01
 summary = "Hugo가 만든 페이지와 검색 색인, 스크립트를 검사합니다. 하나라도 맞지 않으면 GitHub Actions가 배포를 중단합니다."
 tags = ["hugo", "github", "python", "ci-cd"]
 topics = ["automation", "publishing"]
@@ -26,11 +26,13 @@ replay = "https://github.com/helloalcedo/homelab-notes/blob/705df761ec068560a628
 
 대부분의 방문자는 기록을 읽거나 공유합니다. 글을 편집하는 시점과 방문자가 요청하는 시점을 분리할 수 있어, 서버와 데이터베이스를 계속 운영하는 대신 Hugo로 HTML과 검색 색인을 미리 만듭니다. 글을 바꿀 때마다 사이트를 다시 빌드하는 비용은 감수했습니다.
 
-1. **빌드.** Git에서 원문과 설정을 함께 가져옵니다. GitHub Pages가 알려 준 기본 주소로 Hugo를 실행해 `/homelab-notes/` 하위 경로를 반영합니다.
+1. **빌드.** Git에서 원문과 설정을 함께 가져옵니다. GitHub Pages가 알려 준 기본 주소로 Hugo를 실행해 저장소 이름으로 된 하위 경로를 반영합니다.
 2. **검사.** [검사 스크립트](https://github.com/helloalcedo/homelab-notes/blob/705df761ec068560a6286942f4995733c6ff1f3d/scripts/check.sh)가 테스트와 빌드를 실행한 후 실제 출력 폴더를 검사합니다. 경고나 오류가 나면 다음 단계로 넘어가지 않습니다.
 3. **배포.** [GitHub Actions 설정](https://github.com/helloalcedo/homelab-notes/blob/705df761ec068560a6286942f4995733c6ff1f3d/.github/workflows/pages.yml)에서 빌드 작업은 저장소 읽기 권한만 갖습니다. `main`의 빌드가 통과하면 별도 작업이 검사를 마친 산출물을 Pages에 게시합니다. 풀 리퀘스트에서는 배포하지 않습니다.
 
 [GitHub Actions 실행 이력](https://github.com/helloalcedo/homelab-notes/actions/workflows/pages.yml)에서 변경마다 빌드와 배포가 성공했는지 확인할 수 있습니다.
+
+2027년 1월 1일에 사이트를 배포할 저장소를 바꿨습니다. 빌드가 Pages에서 주소를 받아 오므로 워크플로는 그대로 두고, 설정의 `baseURL`과 문서의 링크, A4 요약의 QR을 고쳤습니다. 설정을 먼저 바꾸자 하위 경로를 고정해 둔 테스트 8개가 실패했습니다. 이제 테스트는 실제 주소와 상관없이 예시 주소로 빌드합니다. 이후의 실행 기록은 [새 저장소](https://github.com/jsjk8754/homelab-notes-fork/actions/workflows/pages.yml)에 남습니다.
 
 ## 파일이 있어도 다시 확인할 것 {#3-산출물-구조}
 

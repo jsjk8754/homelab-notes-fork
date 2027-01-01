@@ -103,7 +103,7 @@
 ## 9. 인쇄와 공유 자료, 바꿀 때 지킬 것
 
 - 모든 페이지는 `print.css`로 흰 종이에 인쇄된다. 배경과 조작 요소를 빼고, 접힌 실험의 상세와 페이지 주소를 포함한다.
-- 공유 이미지와 A4 요약 PDF의 그림은 사이트의 엔진으로 그린다. `make serve`를 켠 상태에서 `node scripts/print/make.mjs http://localhost:1313/homelab-notes/`를 실행한다. 수치는 결과 JSON에서 읽는다.
+- 공유 이미지와 A4 요약 PDF의 그림은 사이트의 엔진으로 그린다. `make serve`를 켠 상태에서 `node scripts/print/make.mjs http://localhost:1313/homelab-notes-fork/`를 실행한다. 수치는 결과 JSON에서 읽는다.
 - 스타일은 `@layer base, film, page, print` 순서로 겹친다. 층 안에서 `!important`를 쓰면 우선순위가 뒤집혀 인쇄 스타일이 지지 않는지 확인한다.
 - 휴대폰은 화면 크기가 아니라 주소창과 도구 막대를 뺀 높이로 확인한다. 360×640을 기준으로 삼는다.
 - 새 장면을 만들 때는 정지 화면, 360×640 세로 창과 844×390 가로 창, 스크립트가 꺼진 문서를 함께 만든다. 셋 중 하나라도 뜻이 통하지 않으면 장면을 고친다.

@@ -4,7 +4,7 @@ date: 2026-12-27
 summary: "Git 번들로 사이트를 복원하고 원본과 맞춰 본 이야기"
 tags: [Git, 백업, 복원]
 draft: true
-source: "https://helloalcedo.github.io/homelab-notes/notes/git-backup-restore/"
+source: "https://jsjk8754.github.io/homelab-notes-fork/notes/git-backup-restore/"
 ---
 
 ## 새 폴더가 필요한 순간
@@ -23,4 +23,4 @@ source: "https://helloalcedo.github.io/homelab-notes/notes/git-backup-restore/"
 
 다음에도 백업을 끝내기 전에 빈 폴더부터 하나 만들 생각입니다. 복원 절차를 따라 해 보기에 이보다 부담이 적은 장소도 드뭅니다.
 
-[검증 명령과 결과를 담은 기술 원문](https://helloalcedo.github.io/homelab-notes/notes/git-backup-restore/) · [변경 전 소스](https://github.com/helloalcedo/homelab-notes/tree/9a7c90f97cf652121cef43ca74dd47eece408400)
+[검증 명령과 결과를 담은 기술 원문](https://jsjk8754.github.io/homelab-notes-fork/notes/git-backup-restore/) · [변경 전 소스](https://github.com/helloalcedo/homelab-notes/tree/9a7c90f97cf652121cef43ca74dd47eece408400)

@@ -38,7 +38,8 @@ class Publishing(unittest.TestCase):
 
     def build(self):
         subprocess.run(
-            [os.getenv("HUGO_BIN", "hugo"), "--source", str(self.site), "--quiet", "--panicOnWarning"],
+            [os.getenv("HUGO_BIN", "hugo"), "--source", str(self.site), "--quiet", "--panicOnWarning",
+             "--baseURL", f"https://example.invalid{BASE}"],
             check=True,
         )
 

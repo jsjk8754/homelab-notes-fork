@@ -1,4 +1,4 @@
-baseURL = 'https://helloalcedo.github.io/homelab-notes/'
+baseURL = 'https://jsjk8754.github.io/homelab-notes-fork/'
 locale = 'ko-KR'
 defaultContentLanguage = 'ko'
 title = 'Homelab Notes'
